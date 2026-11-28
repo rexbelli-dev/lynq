@@ -204,3 +204,27 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(214,36,143,.12
   .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
   h1{font-size:25px}
 }
+
+/* ===== reference look v3: floating dark pill menu on top, big rounded cards (LYNQ pink, same features) ===== */
+:root{--bgA:#F7F2F7;--r:26px;--line:#EEE6EE;--sh:0 1px 2px rgba(40,20,50,.04),0 18px 40px -26px rgba(60,20,70,.28)}
+html,body.admin{background:#F7F2F7}
+.card,.kpi{border:0;border-radius:26px;box-shadow:var(--sh)}
+.card{padding:22px}.kpi{padding:20px 22px}
+.kpi b{font-size:32px;letter-spacing:-.03em}
+.kpi.hi{background:linear-gradient(150deg,#2a1830 0%,#17101c 100%);border:0}
+.btn{border-radius:99px;padding:10px 20px}
+.btn.sm{border-radius:99px}
+.btn.pri{background:linear-gradient(135deg,#E0309A,#C0187F);box-shadow:0 12px 24px -12px #D6248F}
+input,select,textarea{border-radius:16px;background:#fff}
+.seg{background:#fff;border-radius:99px;padding:5px;box-shadow:var(--sh);display:inline-flex}
+.seg button{border-radius:99px;padding:8px 18px}
+.seg button.on{background:linear-gradient(135deg,#E0309A,#C0187F);color:#fff;box-shadow:0 8px 18px -10px #D6248F}
+.chip{border-radius:99px}
+.t th{background:transparent}
+.rr{border-radius:16px}
+.rr:not(.h):hover{background:#FBF5FA}
+.sheet{border-radius:28px}
+/* sidebar stays as it was (full names); only the page area got the new look */
+.main{padding:30px 34px 52px}
+h1{font-size:34px}
+.grid>.card+.card{margin-top:0}
