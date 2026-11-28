@@ -1,0 +1,57 @@
+/* css/themes.css
+   Final polish layer and the LYNQ team theme (paper and ink).
+   (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
+/* ---- polish: calmer, more handmade ---- */
+button,input,select,textarea{font-family:inherit}
+body{font-family:'Instrument Sans',-apple-system,SF Pro Text,Segoe UI,Roboto,Arial,sans-serif}
+h1,h2,h3,.loader-logo,.biz-t,.sec>summary,#tourCard h3,.ed-head h2{font-family:'Bricolage Grotesque','Instrument Sans',-apple-system,Segoe UI,Arial,sans-serif}
+h1{font-size:27px;letter-spacing:-.025em;line-height:1.08}
+.card,.linkbtn,.contact-btn,.sec,.panel,.chip-bubble,.tap-pill,.gallery-btn,.modal-body,.actionbar,.meter,#scPanel,.pop{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card{box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
+.linkbtn,.sec{box-shadow:none}
+.blob{display:none}
+/* ---- LYNQ theme: paper, ink and one loud pink ---- */
+html[data-theme="lynq-team"] .cover{-webkit-mask-image:none;mask-image:none;border-bottom:2px solid var(--ink)}
+html[data-theme="lynq-team"] .cover::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.34) 1.3px,transparent 1.7px) 0 0/14px 14px;pointer-events:none}
+html[data-theme="lynq-team"] .card{border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink)}
+html[data-theme="lynq-team"] .avatar{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+html[data-theme="lynq-team"] .linkbtn,html[data-theme="lynq-team"] .biz-i,html[data-theme="lynq-team"] .eduroadmap-box{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
+html[data-theme="lynq-team"] .linkbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+html[data-theme="lynq-team"] .contact-btn{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
+html[data-theme="lynq-team"] .contact-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+html[data-theme="lynq-team"] .chip-bubble{border:1.5px solid var(--ink);background:#fff}
+html[data-theme="lynq-team"] .tap-pill{border:2px solid var(--ink);background:#FFE3F2}
+html[data-theme="lynq-team"] .tap-pill::before{display:none}
+html[data-theme="lynq-team"] .btn{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:#fff}
+html[data-theme="lynq-team"] .btn.secondary{background:#fff;color:var(--ink)}
+html[data-theme="lynq-team"] .opill{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+
+/* link tiles need a stronger selector than the grid/list layout rules above, so the ink outline reaches them too */
+html[data-theme="lynq-team"] .links .linkbtn{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
+html[data-theme="lynq-team"] .links .linkbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+
+/* ---- Zap it: electric blue, glowing edges, lightning ---- */
+@keyframes zapshine{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes zapglow{0%,100%{box-shadow:0 0 0 4px var(--card-bg),0 0 0 6px #22d3ee,0 0 22px 4px rgba(34,211,238,.45)}50%{box-shadow:0 0 0 4px var(--card-bg),0 0 0 6px #22d3ee,0 0 34px 10px rgba(34,211,238,.8)}}
+html[data-theme="zap-it"] .cover{-webkit-mask-image:none;mask-image:none;height:236px;clip-path:polygon(0 0,100% 0,100% 84%,94% 92%,88% 83%,81% 94%,74% 84%,66% 95%,59% 85%,51% 95%,44% 84%,36% 94%,28% 83%,20% 93%,12% 84%,5% 92%,0 85%)}
+html[data-theme="zap-it"] .cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%);background-size:260% 100%;animation:zapshine 5s ease-in-out infinite}
+html[data-theme="zap-it"] .card{border:1.5px solid transparent;background:linear-gradient(var(--card-bg),var(--card-bg)) padding-box,linear-gradient(135deg,#1f5bff,#22d3ee 50%,#1f5bff) border-box;box-shadow:0 22px 50px -24px rgba(31,91,255,.65),0 0 44px -22px #22d3ee}
+html[data-theme="zap-it"] .avatar{animation:zapglow 3.2s ease-in-out infinite}
+html[data-theme="zap-it"] h1{background:linear-gradient(90deg,#07122b 10%,#1f5bff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+html[data-theme="zap-it"] h1::after{content:"";display:block;width:84px;height:12px;margin:9px auto 0;background:#22d3ee;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 6h20l5-4 6 8 6-8 6 8 5-4h32'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 6h20l5-4 6 8 6-8 6 8 5-4h32'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme="zap-it"] .tap-pill{background:#07122b;border-color:#22d3ee;color:#fff;box-shadow:0 0 20px -5px #22d3ee}
+html[data-theme="zap-it"] .tap-pill svg{stroke:#22d3ee}
+html[data-theme="zap-it"] .extra-label{color:#1f5bff;opacity:1;letter-spacing:.12em}
+html[data-theme="zap-it"] .contact-btn{background:#fff;border:1.5px solid rgba(31,91,255,.28);box-shadow:0 8px 18px -12px #1f5bff;transition:transform .15s,box-shadow .15s}
+html[data-theme="zap-it"] .contact-btn:active{transform:scale(.95);box-shadow:0 0 0 3px rgba(34,211,238,.45)}
+html[data-theme="zap-it"] .contact-btn svg{stroke:#1f5bff}
+html[data-theme="zap-it"] .links.list-layout .linkbtn,html[data-theme="zap-it"] .links.grid-layout .linkbtn{background:#fff;border:1.5px solid rgba(31,91,255,.2);box-shadow:0 10px 22px -16px #1f5bff;transition:transform .15s,box-shadow .15s,border-color .15s}
+html[data-theme="zap-it"] .links .linkbtn:hover,html[data-theme="zap-it"] .links .linkbtn:active{transform:translateY(-2px);border-color:#22d3ee;box-shadow:0 16px 30px -16px #1f5bff,0 0 0 3px rgba(34,211,238,.28)}
+html[data-theme="zap-it"] .links.list-layout .linkbtn>svg:first-child{background:linear-gradient(135deg,#1f5bff,#22d3ee);stroke:#fff;color:#fff;box-shadow:0 8px 16px -8px #1f5bff}
+html[data-theme="zap-it"] .links.list-layout .linkbtn>img:first-child{background:#eaf2ff}
+html[data-theme="zap-it"] .links.list-layout .linkbtn::after{opacity:1;background:#22d3ee;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h6l-1 8 9-12h-6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h6l-1 8 9-12h-6z'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme="zap-it"] .btn:not(.secondary){background:linear-gradient(135deg,#1f5bff,#22d3ee);box-shadow:0 14px 28px -14px #1f5bff,0 0 24px -10px #22d3ee}
+html[data-theme="zap-it"] .btn.secondary{border:1.5px solid #1f5bff;color:#1f5bff}
+html[data-theme="zap-it"] .chip-bubble{background:#eaf2ff;border:1px solid rgba(31,91,255,.2)}
+html[data-theme="zap-it"] .biz-i{border:1.5px solid rgba(31,91,255,.2);background:#fff}
+@media (prefers-reduced-motion:reduce){html[data-theme="zap-it"] .cover::after,html[data-theme="zap-it"] .avatar{animation:none}}
