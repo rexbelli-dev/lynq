@@ -44,3 +44,7 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 .gal-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
 .gal-dots i{width:6px;height:6px;border-radius:99px;background:rgba(127,127,127,.4);transition:all .3s}
 .gal-dots i.on{width:18px;background:var(--accent)}
+
+.note-item .ann-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D6248F;margin-bottom:2px}
+.ann-img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+.ann-link{display:inline-block;margin-top:8px;padding:7px 14px;border-radius:99px;background:#D6248F;color:#fff!important;font-weight:700;font-size:13px;text-decoration:none}
