@@ -48,7 +48,6 @@
 .actionbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;margin-top:16px;padding:10px;border-radius:24px;background:var(--card-bg);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.2)}
 .arow{display:flex;gap:8px}.arow .btn.secondary{width:34%}
 #statusEl{font-size:12px;text-align:center;color:var(--sub);padding:0 4px 8px}#statusEl:empty{display:none}
-body.editing .floating-actions{display:none}
 .thumb.sq{border-radius:9px;background-color:rgba(127,127,127,.2);background-size:contain;background-position:center;background-repeat:no-repeat}
 .lgo{object-fit:contain;border-radius:8px;flex:none}
 .links.list-layout .linkbtn .lgo{width:26px;height:26px}
