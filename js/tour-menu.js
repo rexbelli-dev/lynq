@@ -67,14 +67,17 @@ function buildMenu(){
   $('mInstall').classList.toggle('hidden',!!standalone());
   $('mAdmin').classList.toggle('hidden',!isStaff);
 }
-let scVisitor=false;const SC_T='Share your contact with the profile owner';
-function fitSc(){$('scPanel').style.setProperty('--scs',Math.max(.5,Math.min(.7,(innerWidth-112)/340)))}
-function setSc(open){
-  if(open)sessionStorage.removeItem('sc_min');else sessionStorage.setItem('sc_min','1');
+let scVisitor=false,scSent=false;const SC_T='Share your contact with the profile owner';
+function fitSc(){}
+/* bottom bar for visitors: open form, folded "Share my contact" pill, or gone (after sending, until the page is refreshed) */
+function setSc(open,keep){
+  if(!keep){if(open)sessionStorage.removeItem('sc_min');else sessionStorage.setItem('sc_min','1')}
   if(open)$('scStatus').textContent=SC_T;
-  $('scPanel').classList.toggle('hidden',!(scVisitor&&open));
-  $('scBtn').classList.toggle('hidden',!scVisitor||open);
-  fitSc();
+  const show=scVisitor&&!scSent;
+  $('scPanel').classList.toggle('hidden',!(show&&open));
+  $('scBtn').classList.toggle('hidden',!show||open);
+  document.body.classList.toggle('sc-open',show&&open);document.body.classList.toggle('sc-pill',show&&!open);
+  document.body.classList.toggle('is-visitor',scVisitor);
 }
 const ico=k=>`<svg viewBox="0 0 24 24">${ICONS[k].svg.replace(/currentColor/g,ICONS[k].color)}</svg>`;
 function buildSharePanel(){
@@ -97,7 +100,7 @@ function buildSharePanel(){
     st.textContent='Sending...';
     const{data,error}=await supabaseClient.rpc('share_contact',{p_card_uid:currentCardUid,p_name:v('scName'),p_instagram:v('scIg'),p_facebook:v('scFb'),p_phone:v('scPh'),p_link:v('scLk')});
     if(error||data!==true){st.textContent='Could not send. Try again later.';return}
-    localStorage.setItem(k,Date.now());st.textContent='Sent! The owner will see it.';setTimeout(()=>setSc(false),1800);
+    localStorage.setItem(k,Date.now());st.textContent='Sent! The owner will see it.';setTimeout(()=>{scSent=true;setSc(false,true)},1800);
     ['scName','scIg','scFb','scPh','scLk'].forEach(id=>$(id).value='');
   };
 }

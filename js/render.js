@@ -14,7 +14,7 @@ function render(){
   cv.style.backgroundSize=brandCover&&!B.full?(B.cw||'auto 100px'):'cover';cv.style.backgroundRepeat='no-repeat';cv.style.backgroundPosition=brandCover&&!B.full?'center '+(B.cy||'30px'):'center';cv.style.height=brandCover?'250px':'';
   cv.style.backgroundColor=brandCover?(B.coverBg||'#fff'):'';cv.querySelector('.ov').style.display=(brandCover||!state.cover)?'none':'';
   if(brandCover){const im=new Image();im.onerror=()=>{cv.style.backgroundImage=t.cover;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center';cv.style.backgroundColor='';cv.style.height='';cv.querySelector('.ov').style.display=''};im.src=B.cover}
-  const bb=$('brandBadge');bb.onerror=()=>bb.classList.add('hidden');bb.classList.toggle('hidden',!(B&&B.logo));if(B&&B.logo)bb.src=B.logo;
+  const bb=$('brandBadge'),bl=$('brandLink'),bf=brandFor(state.themeKey||'clean-light',t);bb.onerror=()=>bl.classList.add('hidden');bl.classList.remove('hidden');bl.classList.toggle('pic',!!bf.plate);if(bb.getAttribute('src')!==bf.src)bb.src=bf.src;if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
   const dc=$('decoEl');dc.classList.toggle('hidden',!(B&&B.deco));if(B&&B.deco)dc.src=B.deco;
   $('mainCardEl').classList.add('solo');
   $('customBox').classList.toggle('hidden',state.themeKey!=='custom');
@@ -111,7 +111,7 @@ async function fetchInboxNotes(){
     supabaseClient.from('card_notes').select('*').eq('card_uid',currentCardUid).order('created_at',{ascending:false}),
     supabaseClient.from('shared_contacts').select('*').eq('card_uid',currentCardUid).order('created_at',{ascending:false})]);
   const notes=n.data||[],cons=c.data||[];
-  $('inboxCount').textContent=notes.length+cons.length;
+  $('inboxCount').textContent=notes.length+cons.length;$('inboxCount').classList.toggle('zero',!(notes.length+cons.length));
   $('tabNotes').textContent=`Visitor notes (${notes.length})`;$('tabContacts').textContent=`Shared contacts (${cons.length})`;
   $('notesListContainer').innerHTML=notes.length?notes.map(n=>`<div class="note-item"><b>${esc(n.visitor_email||'Anonymous')}</b><span class="del-note" onclick="deleteNote('${esc(n.id)}')">Delete</span><div style="font-size:14px;color:var(--text);margin-top:2px">${esc(n.message)}</div><div style="font-size:11px;color:var(--sub);margin-top:2px">${new Date(n.created_at).toLocaleString()}</div></div>`).join(''):'No notes yet.';
   const row=(lab,txt,href)=>txt?`<div style="font-size:13px;margin-top:3px"><span style="color:var(--sub)">${lab}</span> ${href?`<a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(txt)}</a>`:esc(txt)}</div>`:'';

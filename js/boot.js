@@ -16,4 +16,5 @@ try{
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }catch(_e){}
 init();
+loadThemeBadges();
 

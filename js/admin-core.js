@@ -40,6 +40,7 @@ const AIC={
  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  app:'<rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
  back:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>'
 };
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${AIC[n]||''}</svg>`;
@@ -113,6 +114,7 @@ const NAV=[
  {id:'reviews',t:'Reviews',i:'chat'},
  {id:'catalog',t:'Shop designs',i:'card',f:1},
  {id:'ann',t:'Announcements',i:'bell',f:1},
+ {id:'themes',t:'Theme logos',i:'image',f:1},
  {id:'stock',t:'Inventory',i:'box'},
  {id:'rep',t:'Reports',i:'flag',bottom:1},
  {id:'money',t:'Monitoring',i:'wallet',f:1,bottom:1},

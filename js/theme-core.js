@@ -21,16 +21,17 @@ const THEMES={
  /* ---- brand themes (assets go in /assets) ---- */
  'recon-tech':{bg:'#f3f8f4',card:'rgba(255,255,255,0.82)',text:'#14231a',sub:'#4a5d50',accent:'#1f6b34',cover:'linear-gradient(135deg,#1f6b34,#14391f)',border:'rgba(255,255,255,0.7)',wave:['#1f6b34','#4ade80','#a7f3d0'],
   pat:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%231f6b34' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M0 30h40l20 20v30M60 50h60M20 120V90l20-20h30M100 0v30l-20 20M120 90H90'/%3E%3Ccircle cx='60' cy='80' r='3' fill='%231f6b34'/%3E%3Ccircle cx='100' cy='30' r='3'/%3E%3C/svg%3E")`,
-  brand:{logo:'assets/recontech-logo.webp',cover:'assets/recontech-logo.webp',coverBg:'#fff'}},
+  brand:{logo:'assets/recontech-logo.webp',href:'https://recontechph.com/',plate:true,cover:'assets/recontech-logo.webp',coverBg:'#fff'}},
  'davao':{bg:'#f1f8f2',card:'rgba(255,255,255,0.82)',text:'#12261a',sub:'#4b6354',accent:'#1b7f3b',cover:'linear-gradient(135deg,#1b7f3b,#0f4d24)',border:'rgba(255,255,255,0.7)',wave:['#1b7f3b','#4ab4e8','#f9b233','#d81b8a'],
   pat:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' fill='none' stroke='%231b7f3b' stroke-opacity='.15' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 60C15 30 40 15 65 15C65 45 40 60 15 60ZM15 60L50 25'/%3E%3Cpath d='M70 105C70 85 85 75 100 75C100 95 85 105 70 105Z'/%3E%3C/svg%3E")`,
-  brand:{logo:'assets/davao-logo.webp',cover:'assets/davao-logo.webp',coverBg:'#fff',deco:'assets/davao-eagle.webp'}},
+  brand:{logo:'assets/davao-logo.webp',href:'https://davaocity.gov.ph/',plate:true,cover:'assets/davao-logo.webp',coverBg:'#fff',deco:'assets/davao-eagle.webp'}},
  'zap-it':{bg:'#eaf2ff',card:'rgba(255,255,255,0.9)',text:'#07122b',sub:'#44577a',accent:'#1f5bff',cover:'linear-gradient(135deg,#0a1f9e,#1f5bff 55%,#22d3ee)',border:'rgba(31,91,255,0.22)',wave:['#1f5bff','#22d3ee','#a5f3fc','#1f5bff'],
   pat:ZAP_PAT,
-  brand:{logo:ZAP_BADGE,cover:ZAP_COVER,coverBg:'#1f5bff',full:true}},
- /* ---- LYNQ personnel theme (#D6248F) ---- */
- 'lynq-team':{bg:'#F4ECE1',card:'#FFFDF8',text:'#1B1220',sub:'#6A5C6B',accent:'#D6248F',cover:'linear-gradient(#D6248F,#D6248F)',border:'#1B1220',wave:['#1B1220','#D6248F','#1B1220'],
-  pat:PAPER_PAT,brand:{logo:'assets/lynq-logo.webp',cover:'assets/lynq-wordmark-white.webp',coverBg:'#D6248F',cw:'58% auto',cy:'74px'}}
+  brand:{logo:ZAP_BADGE,href:'',cover:ZAP_COVER,coverBg:'#1f5bff',full:true}},
+ /* ---- LYNQ theme: black and pink, same colours as lynq.ph ---- */
+ 'lynq-team':{bg:'#09090C',card:'rgba(17,17,23,0.96)',text:'#ffffff',sub:'#b4aebd',accent:'#D6248F',cover:'linear-gradient(135deg,#D6248F,#09090C)',border:'rgba(255,255,255,0.12)',wave:['#D6248F','#FF5CB8','#B31A76','#D6248F'],
+  pat:'radial-gradient(1000px 560px at 50% -140px,rgba(214,36,143,.34),transparent 70%),radial-gradient(700px 520px at 100% 100%,rgba(214,36,143,.16),transparent 70%)',
+  brand:{logo:'assets/lynq-logo.webp',badge:'assets/lynq-wordmark-white.webp',href:'https://lynq.ph',cover:'assets/lynq-wordmark-white.webp',coverBg:'#0c0c10',cw:'58% auto',cy:'74px'}}
 };
 function customTheme(c){const a=c.accent||'#D6248F',d=c.mode==='dark';
  return{bg:d?'#0d0f14':'#f4f5f7',card:d?'rgba(28,30,38,0.82)':'rgba(255,255,255,0.78)',text:d?'#f1f1f1':'#1a1a1a',sub:d?'#a0a0a0':'#555555',accent:a,

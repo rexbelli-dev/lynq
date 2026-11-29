@@ -4,17 +4,17 @@
 
 const LANDING='https://lynq.ph';
 const pubUrl=(bucket,p)=>!p?'':(/^\//.test(p)?LANDING+p:sb.storage.from(bucket).getPublicUrl(p).data.publicUrl);
-function shrinkImg(file,max,type){
+function shrinkImg(file,max,type,alpha){
   return new Promise((res,rej)=>{
     const img=new Image(),u=URL.createObjectURL(file);
     img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*s),h=Math.round(img.height*s);
-      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');if(!alpha){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(img,0,0,w,h);
       cv.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('Could not read that picture.'))},type,.88)};
     img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read that picture.'))};img.src=u;
   });
 }
-async function putImg(bucket,folder,file,max,type){
-  const blob=await shrinkImg(file,max,type||'image/jpeg'),ext=type==='image/png'?'png':'jpg';
+async function putImg(bucket,folder,file,max,type,alpha){
+  const blob=await shrinkImg(file,max,type||'image/jpeg',alpha),ext=type==='image/png'?'png':'jpg';
   const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
   const{error}=await sb.storage.from(bucket).upload(path,blob,{contentType:blob.type});
   if(error)throw new Error(error.message||'Upload failed');

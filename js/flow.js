@@ -124,7 +124,7 @@ function wiz(i,dir=1){
     persist();wiz(i+1)};
   if(k==='theme'){
     const staff=isStaff;
-    const list=THEME_SW.concat(staff?[['lynq-team','LYNQ Team','linear-gradient(135deg,#F4ECE1 50%,#D6248F 50%)']]:[]);
+    const list=THEME_SW.concat(staff?[['lynq-team','LYNQ','linear-gradient(135deg,#09090C 50%,#D6248F 50%)']]:[]);
     const mark=()=>{
       document.querySelectorAll('#wThemes .wsw').forEach(e=>e.classList.toggle('on',e.dataset.k===(state.themeKey||'clean-light')));
       $('wCustom').classList.toggle('hidden',state.themeKey!=='custom');

@@ -3,7 +3,7 @@
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- card binding ---------- */
 function setOwnerUI(){
-  document.body.classList.add('is-owner');isOwner=true;$('editFab').classList.remove('hidden');$('inboxFab').classList.remove('hidden');
+  document.body.classList.add('is-owner');isOwner=true;$('editFab').classList.remove('hidden');$('inboxFab').classList.remove('hidden');$('ownDock').classList.remove('hidden');
   $('visitorNoteSection').classList.add('hidden');$('authPromptBtn').classList.add('hidden');
   $('switchAccountBtn').classList.remove('hidden');fetchInboxNotes();
 }
@@ -206,7 +206,10 @@ async function init(){
   $('rpImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)compressImage(f,1000,.7,u=>{rpFile=u;$('rpImgTxt').textContent='Image attached'})});
   setInterval(()=>{if(document.visibilityState==='visible')loadNotifs()},60000);
   $('mTour').onclick=()=>{pops();editing=true;$('inboxPanel').classList.add('hidden');render();setTimeout(startTour,300)};
-  $('inboxFab').addEventListener('click',()=>{editing=false;render();$('inboxPanel').classList.toggle('hidden');fetchInboxNotes()});
+  $('inboxFab').addEventListener('click',()=>{editing=false;render();$('inboxPanel').classList.toggle('hidden');$('inboxFab').classList.toggle('on',!$('inboxPanel').classList.contains('hidden'));fetchInboxNotes()});
+  $('closeInboxBtn').addEventListener('click',()=>$('inboxFab').classList.remove('on'));
+  $('dkShare').addEventListener('click',()=>$('shareBtn').click());
+  $('dkCards').addEventListener('click',()=>openMyCards());
   $('closeInboxBtn').addEventListener('click',()=>$('inboxPanel').classList.add('hidden'));
   $('sendNoteBtn').addEventListener('click',async()=>{
     const msg=$('visitorNoteText').value.trim(),ns=$('noteStatusEl');
