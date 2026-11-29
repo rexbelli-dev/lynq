@@ -2,7 +2,6 @@
    Shared parts: brand badge, panels, form fields, .btn, modals, photo gallery.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* brand badge + decoration */
-#brandBadge{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:34px;padding:5px 10px;border-radius:12px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:20;object-fit:contain}
 #decoEl{position:fixed;left:-34px;bottom:64px;width:190px;opacity:.16;pointer-events:none;z-index:0}
 .panel{background:var(--card-bg);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border-radius:20px;padding:20px;margin-top:16px;border:1px solid var(--border);width:100%;box-shadow:0 15px 35px rgba(0,0,0,.1)}
 .panel h3{margin:0 0 12px;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px;font-weight:700}
