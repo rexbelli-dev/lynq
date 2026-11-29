@@ -50,7 +50,6 @@
   </div>
   <div class="cover-tools rt">
     <button id="menuBtn" class="hidden" aria-label="Menu"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="menu"></svg></button>
-    <button id="scBtn" class="hidden" aria-label="Share your contact"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="user-plus"></svg></button>
   </div>
 </div>
 <div id="menuPanel" class="pop hidden">
@@ -72,9 +71,18 @@
   <button class="mi danger" id="mDelAccount"><svg viewBox="0 0 24 24" data-icon="x-circle"></svg>Delete my account</button>
  </div>
 </div>
-<div id="scPanel" class="scf hidden"></div>
 <div id="offBar" class="hidden">Offline · showing your last saved copy</div>
-<img id="brandBadge" class="hidden" alt="">
+<div id="bstack">
+  <a id="brandLink" class="hidden" href="https://lynq.ph" target="_blank" rel="noopener" aria-label="LYNQ"><img id="brandBadge" alt="LYNQ"></a>
+  <div id="scPanel" class="scf hidden"></div>
+  <button id="scBtn" class="hidden" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="user-plus"></svg>Share my contact</button>
+  <nav class="dock hidden" id="ownDock" aria-label="Profile actions">
+    <button class="dk hidden" id="editFab" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="pencil"></svg><span>Edit</span></button>
+    <button class="dk" id="dkShare" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="share"></svg><span>Share</span></button>
+    <button class="dk hidden" id="inboxFab" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="mail"></svg><span>Inbox</span><i id="inboxCount" class="zero">0</i></button>
+    <button class="dk" id="dkCards" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="card"></svg><span>Cards</span></button>
+  </nav>
+</div>
 <img id="decoEl" class="hidden" alt="">
 <div class="wrap">
   <div class="card" id="mainCardEl">
@@ -127,7 +135,7 @@
 <div class="sw" data-k="davao" onclick="applyThemePreset('davao')"><i style="background:linear-gradient(135deg,#fff,#1b7f3b 60%,#d81b8a)"></i>Davao</div>
 <div class="sw" data-k="zap-it" onclick="applyThemePreset('zap-it')"><i style="background:linear-gradient(135deg,#0a1f9e,#22d3ee)"></i>Zap it</div>
 <div class="sw" data-k="custom" onclick="setCustom({})"><i style="background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)"></i>Custom</div>
-<div class="sw hidden" id="swTeam" data-k="lynq-team" onclick="applyThemePreset('lynq-team')"><i style="background:linear-gradient(135deg,#F4ECE1 50%,#D6248F 50%)"></i>LYNQ Team</div>
+<div class="sw hidden" id="swTeam" data-k="lynq-team" onclick="applyThemePreset('lynq-team')"><i style="background:linear-gradient(135deg,#09090C 50%,#D6248F 50%)"></i>LYNQ</div>
 </div>
 <div id="customBox" class="hidden">
 <div class="sub-t">Pick a color</div><div id="clrDots"></div>
@@ -393,11 +401,6 @@
 <p><b>Contact:</b> use the <a href="https://mail.google.com/mail/?view=cm&fs=1&to=rexbelli.dev@gmail.com&su=LYNQ%20inquiry" target="_blank" rel="noopener">Contact us</a> link.</p>
 <p>Use these contact details for support, complaints, lost Cards, privacy requests, correction, or deletion.</p>
 </script>
-
-<div class="floating-actions">
-  <button class="inbox-fab hidden" id="inboxFab"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="mail"></svg>Inbox <span id="inboxCount">0</span></button>
-  <button class="fab hidden" id="editFab">Edit Profile</button>
-</div>
 
 <script src="js/icons.js"></script>
 <script src="js/config.js"></script>
