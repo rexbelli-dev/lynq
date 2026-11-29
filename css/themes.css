@@ -1,5 +1,5 @@
 /* css/themes.css
-   Final polish layer and the LYNQ team theme (paper and ink).
+   Final polish layer, the LYNQ theme (black and pink) and the Zap it theme.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---- polish: calmer, more handmade ---- */
 button,input,select,textarea{font-family:inherit}
@@ -10,25 +10,31 @@ h1{font-size:27px;letter-spacing:-.025em;line-height:1.08}
 .card{box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
 .linkbtn,.sec{box-shadow:none}
 .blob{display:none}
-/* ---- LYNQ theme: paper, ink and one loud pink ---- */
-html[data-theme="lynq-team"] .cover{-webkit-mask-image:none;mask-image:none;border-bottom:2px solid var(--ink)}
-html[data-theme="lynq-team"] .cover::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.34) 1.3px,transparent 1.7px) 0 0/14px 14px;pointer-events:none}
-html[data-theme="lynq-team"] .card{border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink)}
-html[data-theme="lynq-team"] .avatar{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-html[data-theme="lynq-team"] .linkbtn,html[data-theme="lynq-team"] .biz-i,html[data-theme="lynq-team"] .eduroadmap-box{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
-html[data-theme="lynq-team"] .linkbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-html[data-theme="lynq-team"] .contact-btn{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
-html[data-theme="lynq-team"] .contact-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
-html[data-theme="lynq-team"] .chip-bubble{border:1.5px solid var(--ink);background:#fff}
-html[data-theme="lynq-team"] .tap-pill{border:2px solid var(--ink);background:#FFE3F2}
-html[data-theme="lynq-team"] .tap-pill::before{display:none}
-html[data-theme="lynq-team"] .btn{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:#fff}
-html[data-theme="lynq-team"] .btn.secondary{background:#fff;color:var(--ink)}
-html[data-theme="lynq-team"] .opill{background:#fff;color:var(--ink);border:2px solid var(--ink)}
-
-/* link tiles need a stronger selector than the grid/list layout rules above, so the ink outline reaches them too */
-html[data-theme="lynq-team"] .links .linkbtn{border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);background:#fff;transition:transform .12s,box-shadow .12s}
-html[data-theme="lynq-team"] .links .linkbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+/* ---- LYNQ theme: black, hot pink, same look as lynq.ph ---- */
+html[data-theme="lynq-team"]{color-scheme:dark}
+html[data-theme="lynq-team"] .cover{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 70px),transparent 100%)}
+html[data-theme="lynq-team"] .cover::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 50% 0,rgba(214,36,143,.7),transparent 70%),radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px) 0 0/16px 16px;pointer-events:none}
+html[data-theme="lynq-team"] .card{background:linear-gradient(180deg,rgba(214,36,143,.10),rgba(17,17,23,.96) 38%);border:1px solid rgba(255,255,255,.12);border-radius:26px;box-shadow:0 0 0 1px rgba(214,36,143,.18),0 30px 60px -28px rgba(214,36,143,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme="lynq-team"] .avatar{border:3px solid #09090C;box-shadow:0 0 0 2px #D6248F,0 0 30px -4px rgba(214,36,143,.8)}
+html[data-theme="lynq-team"] h1{color:#fff}
+html[data-theme="lynq-team"] .bio{color:#b4aebd}
+html[data-theme="lynq-team"] .tap-pill{background:rgba(214,36,143,.16);border:1px solid rgba(255,92,184,.45);color:#fff}
+html[data-theme="lynq-team"] .tap-pill svg{stroke:#FF5CB8}
+html[data-theme="lynq-team"] .extra-label{color:#FF5CB8;opacity:1}
+html[data-theme="lynq-team"] .chip-bubble{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f1eef4}
+html[data-theme="lynq-team"] .contact-btn{background:rgba(214,36,143,.14);border:1px solid rgba(255,92,184,.4);color:#fff}
+html[data-theme="lynq-team"] .contact-btn svg{stroke:#FF5CB8}
+html[data-theme="lynq-team"] .contact-btn:active{transform:scale(.95);background:rgba(214,36,143,.3)}
+html[data-theme="lynq-team"] .links .linkbtn{background:#15151c;border:1px solid rgba(255,255,255,.1);color:#fff;transition:transform .15s,border-color .2s,box-shadow .2s}
+html[data-theme="lynq-team"] .links .linkbtn:hover,html[data-theme="lynq-team"] .links .linkbtn:active{border-color:#D6248F;box-shadow:0 14px 30px -16px #D6248F}
+html[data-theme="lynq-team"] .links.list-layout .linkbtn>svg:first-child,html[data-theme="lynq-team"] .links.list-layout .linkbtn>img:first-child{background:rgba(255,255,255,.94)}
+html[data-theme="lynq-team"] .links.grid-layout .linkbtn>svg{background:rgba(255,255,255,.94);border-radius:12px;padding:6px;box-sizing:content-box}
+html[data-theme="lynq-team"] .links.list-layout .linkbtn::after{opacity:1;background:#FF5CB8}
+html[data-theme="lynq-team"] .biz-i,html[data-theme="lynq-team"] .eduroadmap-box{background:#15151c;border:1px solid rgba(255,255,255,.1)}
+html[data-theme="lynq-team"] .opill{background:rgba(255,255,255,.08);color:#fff}
+html[data-theme="lynq-team"] .btn:not(.secondary){background:linear-gradient(135deg,#D6248F,#B31A76);box-shadow:0 14px 28px -14px #D6248F}
+html[data-theme="lynq-team"] .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+html[data-theme="lynq-team"] #scBtn{box-shadow:0 14px 30px -10px #D6248F}
 
 /* ---- Zap it: electric blue, glowing edges, lightning ---- */
 @keyframes zapshine{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}
