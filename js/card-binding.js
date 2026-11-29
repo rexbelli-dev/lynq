@@ -67,15 +67,12 @@ async function handleNfcCardBinding(){
       supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+'?card='+uid,queryParams:{prompt:'select_account'}}})};
   }
 
+  /* A visitor who is signed in with a Google account that has no LYNQ account is treated as a normal public visitor:
+     the profile opens right away. We only clean up that sign-in quietly, after the page is shown. */
+  let strayGuest=false;
   if(curSession){
     const known=await checkAccount();
-    if(known&&!hasAccount&&!isOwner&&rec.user_id){
-      hideLoader();
-      await lynqAlert('No existing LYNQ account was found for this Google account. Please get your own LYNQ card first.','No LYNQ account yet');
-      await supabaseClient.rpc('delete_my_account');
-      await supabaseClient.auth.signOut({scope:'local'});
-      sessionStorage.clear();location.reload();return;
-    }
+    if(known&&!hasAccount&&!isOwner&&rec.user_id)strayGuest=true;
   }
 
   /* tap counter: counts visitors only, once per browser session */
@@ -89,6 +86,17 @@ async function handleNfcCardBinding(){
   if(offline)$('offBar').classList.remove('hidden');
   $('menuBtn').classList.remove('hidden');scVisitor=!isOwner;setSc(!sessionStorage.getItem('sc_min'));buildMenu();
   if(justClaimed)successScreen(window._inherited);
+  if(strayGuest){
+    const tried=sessionStorage.getItem('pending_lynq_card')===uid;sessionStorage.removeItem('pending_lynq_card');
+    try{await supabaseClient.rpc('delete_my_account')}catch(_e){}
+    try{await supabaseClient.auth.signOut({scope:'local'})}catch(_e){}
+    curSession=null;setLoginFlag(false);buildMenu();
+    if(tried){   // they pressed "Sign in" on purpose but have no LYNQ account: send them to the shop
+      const shop=GET_LYNQ_URL+(curRef?(GET_LYNQ_URL.includes('?')?'&':'?')+'ref='+encodeURIComponent(curRef):'');
+      infoScreen('No LYNQ account yet','This Google account has no LYNQ card yet. Taking you to the LYNQ shop so you can get your own.<br><br><a class="gbtn primary" href="'+esc(shop)+'" style="text-decoration:none;display:block;text-align:center">Go to the shop</a>');
+      setTimeout(()=>location.replace(shop),2200);
+    }
+  }
 }
 
 async function init(){
@@ -206,7 +214,7 @@ async function init(){
   $('rpImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)compressImage(f,1000,.7,u=>{rpFile=u;$('rpImgTxt').textContent='Image attached'})});
   setInterval(()=>{if(document.visibilityState==='visible')loadNotifs()},60000);
   $('mTour').onclick=()=>{pops();editing=true;$('inboxPanel').classList.add('hidden');render();setTimeout(startTour,300)};
-  $('inboxFab').addEventListener('click',()=>{editing=false;render();$('inboxPanel').classList.toggle('hidden');$('inboxFab').classList.toggle('on',!$('inboxPanel').classList.contains('hidden'));fetchInboxNotes()});
+  $('inboxFab').addEventListener('click',()=>{editing=false;render();$('inboxPanel').classList.toggle('hidden');const inboxOpen=!$('inboxPanel').classList.contains('hidden');$('inboxFab').classList.toggle('on',inboxOpen);fetchInboxNotes();if(inboxOpen)setTimeout(()=>$('inboxPanel').scrollIntoView({behavior:'smooth',block:'start'}),60)});
   $('closeInboxBtn').addEventListener('click',()=>$('inboxFab').classList.remove('on'));
   $('dkShare').addEventListener('click',()=>$('shareBtn').click());
   $('dkCards').addEventListener('click',()=>openMyCards());

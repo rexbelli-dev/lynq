@@ -9,7 +9,7 @@ async function loadThemeLogos(){
   const p=$('p-themes');
   p.innerHTML=pageHead('Theme logos','The small floating logo at the bottom right of every profile','<button class="btn pri" id="tlNew">'+ic('plus')+'Add theme logo</button>')+
    `<div class="card" style="margin-bottom:16px"><h3>How it works</h3>
-    <div class="mut" style="margin:4px 0 10px">Every theme shows the transparent LYNQ logo, linking to lynq.ph. Special and event themes can show their own logo and link instead. The four built-in brand themes are locked and cannot be edited here:</div>
+    <div class="mut" style="margin:4px 0 10px">Regular themes show no floating logo. Special and event themes can show their own logo, with a link. The four built-in brand themes are locked and cannot be edited here:</div>
     <div class="row" style="gap:8px;flex-wrap:wrap">${BUILTIN_LOGOS.map(b=>`<span class="chip p" title="Locked">🔒 ${esc(b[0])} · ${esc(b[1])}</span>`).join('')}</div></div>
     <div id="tlForm"></div><div id="tlList"><div class="empty">Loading…</div></div>`;
   const{data,error}=await sb.rpc('admin_theme_badges');
@@ -65,6 +65,6 @@ document.addEventListener('click',async e=>{
   const tg=e.target.closest('[data-tltog]');
   if(tg){const t=TLOGOS.find(x=>x.theme_key===tg.dataset.tltog);const r=await rpc('admin_theme_badge_save',{p:{...t,active:!t.active}},t.active?'Hidden':'Showing again');if(!r.error)loadThemeLogos();return}
   const dl=e.target.closest('[data-tldel]');
-  if(dl){if(!await confirmBox('Delete this theme logo?','That theme goes back to the transparent LYNQ logo.','Delete',true))return;
+  if(dl){if(!await confirmBox('Delete this theme logo?','That theme will show no floating logo.','Delete',true))return;
     const t=TLOGOS.find(x=>x.theme_key===dl.dataset.tldel),r=await rpc('admin_theme_badge_delete',{p_key:dl.dataset.tldel},'Deleted');if(!r.error){dropImg('shop-media',t&&t.logo_path);loadThemeLogos()}}
 });

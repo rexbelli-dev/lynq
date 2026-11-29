@@ -2,6 +2,14 @@
    Draws the profile page, and the visitor notes.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- render ---------- */
+/* floating logo (bottom right): only special / event themes have one */
+function paintBadge(){
+  const bb=$('brandBadge'),bl=$('brandLink'),bf=brandFor(state.themeKey||'clean-light',getTheme());
+  if(!bf){bl.classList.add('hidden');return}
+  bb.onerror=()=>bl.classList.add('hidden');bl.classList.remove('hidden');bl.classList.toggle('pic',!!bf.plate);
+  if(bb.getAttribute('src')!==bf.src)bb.src=bf.src;
+  if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
+}
 function render(){
   const t=getTheme(),R=document.documentElement.style;
   R.setProperty('--bg',t.bg);R.setProperty('--card-bg',t.card.replace(/rgba\(([^)]*),\s*[\d.]+\)/,'rgba($1,.97)'));R.setProperty('--text',t.text);R.setProperty('--sub',t.sub);
@@ -14,7 +22,7 @@ function render(){
   cv.style.backgroundSize=brandCover&&!B.full?(B.cw||'auto 100px'):'cover';cv.style.backgroundRepeat='no-repeat';cv.style.backgroundPosition=brandCover&&!B.full?'center '+(B.cy||'30px'):'center';cv.style.height=brandCover?'250px':'';
   cv.style.backgroundColor=brandCover?(B.coverBg||'#fff'):'';cv.querySelector('.ov').style.display=(brandCover||!state.cover)?'none':'';
   if(brandCover){const im=new Image();im.onerror=()=>{cv.style.backgroundImage=t.cover;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center';cv.style.backgroundColor='';cv.style.height='';cv.querySelector('.ov').style.display=''};im.src=B.cover}
-  const bb=$('brandBadge'),bl=$('brandLink'),bf=brandFor(state.themeKey||'clean-light',t);bb.onerror=()=>bl.classList.add('hidden');bl.classList.remove('hidden');bl.classList.toggle('pic',!!bf.plate);if(bb.getAttribute('src')!==bf.src)bb.src=bf.src;if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
+  paintBadge();
   const dc=$('decoEl');dc.classList.toggle('hidden',!(B&&B.deco));if(B&&B.deco)dc.src=B.deco;
   $('mainCardEl').classList.add('solo');
   $('customBox').classList.toggle('hidden',state.themeKey!=='custom');
@@ -94,6 +102,7 @@ function render(){
   $('bizList').innerHTML=bz2.items.map((it,i)=>`<div class="worklistitem"><span>${esc(it.name)}${it.price?' — '+esc(it.price):''}</span><span class="rm" data-i="${i}">×</span></div>`).join('');
   $('bizList').querySelectorAll('.rm').forEach(el=>el.onclick=()=>{BZ().items.splice(+el.dataset.i,1);render()});
   refreshHandleUI();
+  window._rendered=true;
   hideLoader();
 }
 function populatePlatforms(){$('platformSel').innerHTML=Object.entries(ICONS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');toggleCustomLabel()}

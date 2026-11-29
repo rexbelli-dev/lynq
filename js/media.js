@@ -22,12 +22,12 @@ async function downloadVCard(){
 
 /* Floating logo (bottom right of every profile).
    - The 4 built-in brand themes (LYNQ, ReconTech, Davao, Zap it) use the logo + link written in js/theme-core.js and can NOT be changed from Admin.
-   - Any other theme can have its own logo + link set by staff in Admin > Theme logos (table theme_badges). Without one, it shows the transparent LYNQ wordmark linking to lynq.ph. */
+   - Any other theme can have its own logo + link set by staff in Admin > Theme logos (table theme_badges). Without one, no floating logo is shown. */
 const LOCKED_BRANDS=['lynq-team','recon-tech','davao','zap-it'];
 let THEME_BADGES=(()=>{try{return JSON.parse(localStorage.getItem('lynq_theme_badges')||'{}')||{}}catch(_e){return {}}})();
 async function loadThemeBadges(){
   try{const{data}=await supabaseClient.rpc('theme_badges');
-    if(data&&typeof data==='object'&&!Array.isArray(data)){THEME_BADGES=data;try{localStorage.setItem('lynq_theme_badges',JSON.stringify(data))}catch(_e){}render()}}catch(_e){}
+    if(data&&typeof data==='object'&&!Array.isArray(data)){THEME_BADGES=data;try{localStorage.setItem('lynq_theme_badges',JSON.stringify(data))}catch(_e){}if(window._rendered)paintBadge()}}catch(_e){}
 }
 function darkBg(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)<110}
 function brandFor(key,t){
@@ -35,7 +35,7 @@ function brandFor(key,t){
   if(LOCKED_BRANDS.includes(key)&&B&&B.logo)return{src:B.badge||B.logo,href:B.href||'',plate:!!B.plate};
   const o=THEME_BADGES[key];
   if(o&&o.logo_path)return{src:SUPABASE_URL+'/storage/v1/object/public/shop-media/'+o.logo_path,href:o.link_url||'',plate:o.plate!==false};
-  return{src:darkBg(t.bg)?'assets/lynq-wordmark-white.webp':'assets/lynq-wordmark-pink.webp',href:'https://lynq.ph',plate:false};
+  return null;   // regular themes: no floating logo
 }
 function applyThemePreset(key){state.themeKey=key;localStorage.setItem('lynq_theme_key',key);render()}
 function setCustom(p){state.custom={accent:'#D6248F',mode:'light',...(state.custom||{}),...p};state.themeKey='custom';localStorage.setItem('lynq_theme_key','custom');render()}
