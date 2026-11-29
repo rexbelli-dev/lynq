@@ -34,8 +34,6 @@
 .gbtn.danger{background:linear-gradient(135deg,#ef4444,#be123c);border-color:transparent;box-shadow:0 12px 30px rgba(239,68,68,.35)}
 .gbtn:disabled{opacity:.4;pointer-events:none}
 
-.is-owner #brandBadge{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.editing #brandBadge{display:none}
 
 .wthemes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;width:100%}
 .wsw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;color:rgba(255,255,255,.65);cursor:pointer;line-height:1.2;text-align:center}
@@ -49,7 +47,6 @@ body.editing #brandBadge{display:none}
 .wseg button.on{background:var(--brand);color:#fff}
 .wprev{width:100%;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.15);text-align:left}
 
-#scPanel{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));right:54px;width:290px;transform-origin:top right;transform:scale(var(--scs,.64));z-index:25;background:var(--card-bg);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);color:var(--text)}
 .sch{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
 .sch h4{margin:2px 0 0;font-size:13px;line-height:1.3}
 #scMin{flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.14);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -65,7 +62,6 @@ h1[data-v]:not([data-v=""])::after{content:"✓";display:inline-flex;align-items
 h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{background:#10b981}
 #offBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:70;background:rgba(20,20,25,.88);color:#fff;font-size:12px;padding:6px 12px;border-radius:99px;backdrop-filter:blur(10px);white-space:nowrap}
 
-#scPanel{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:50%;right:auto;width:340px;transform-origin:top center;transform:translateX(-50%) scale(var(--scs,.7));z-index:25;background:var(--card-bg);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--border);border-radius:16px;padding:7px 10px 9px;box-shadow:0 12px 28px rgba(0,0,0,.28);color:var(--text)}
 .sch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .sch h4,#scStatus{margin:0;font-size:12px;line-height:1.2;color:var(--text);min-height:0}
 #scMin{width:22px;height:22px}#scMin svg{width:12px;height:12px}
@@ -81,3 +77,38 @@ h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{backgr
 .opill i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 #openWrap{text-align:center}
 #dlgText{white-space:pre-line;user-select:text;-webkit-user-select:text;word-break:break-word}
+
+/* ---------- bottom stack: floating logo + visitor "share my contact" bar + owner dock ---------- */
+#bstack{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:488px;z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#bstack>*{pointer-events:auto}
+#bstack .hidden{display:none!important}
+#brandLink{align-self:flex-end;display:block;line-height:0;-webkit-tap-highlight-color:transparent}
+#brandLink:not([href]){pointer-events:none}
+#brandBadge{display:block;height:21px;width:auto;max-width:110px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
+#brandLink.pic #brandBadge{height:36px;max-width:150px;border-radius:10px;background:#fff;padding:5px 9px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
+body.editing #bstack{display:none}
+body.is-owner .wrap{padding-bottom:150px}
+body.sc-open .wrap{padding-bottom:290px}
+body.sc-pill .wrap,body.is-visitor .wrap{padding-bottom:120px}
+
+#scPanel{position:static;width:100%;transform:none;background:var(--card-bg);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--border);border-radius:24px;padding:12px 12px 12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);color:var(--text)}
+#scPanel .sch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
+#scPanel .sch h4,#scStatus{margin:0;font-size:13.5px;line-height:1.25;font-weight:700;color:var(--text)}
+#scMin{width:30px;height:30px;flex:none;border-radius:50%}#scMin svg{width:14px;height:14px}
+#scPanel .scg{gap:8px}
+#scPanel .scf1 input{height:42px;border-radius:13px;padding-left:34px}
+#scPanel .scf1 svg,#scPanel .scf1 .sci{left:11px}
+#scSend{height:42px;border-radius:13px;font-size:15px}
+#scBtn{align-self:center;display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 14px 30px -12px var(--accent),0 6px 16px rgba(0,0,0,.25)}
+#scBtn svg{width:19px;height:19px;stroke:#fff;fill:none}
+#scBtn:active{transform:scale(.96)}
+
+.dock{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:8px;border-radius:32px;background:rgba(20,20,24,.93);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 44px -14px rgba(0,0,0,.6)}
+.dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:62px;padding:8px 4px;border:0;border-radius:24px;background:none;color:rgba(255,255,255,.84);font-family:inherit;font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
+.dk svg{width:22px;height:22px;stroke:currentColor;fill:none}
+.dk:active{transform:scale(.95)}
+#editFab{background:var(--accent);color:#fff;box-shadow:0 10px 22px -12px var(--accent)}
+.dk.on{background:rgba(255,255,255,.16);color:#fff}
+.dk #inboxCount{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font:700 10.5px/18px inherit;font-family:inherit;font-style:normal;text-align:center;box-shadow:0 0 0 2px rgba(20,20,24,.93)}
+.dk #inboxCount.zero{display:none}
+@media (max-width:360px){.dk span{font-size:11.5px}.dock{padding:6px}}
