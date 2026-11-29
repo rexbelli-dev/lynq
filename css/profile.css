@@ -122,3 +122,6 @@ h1{font-weight:700}
 .btn:not(.secondary){background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 72%,#000));box-shadow:0 12px 24px -14px var(--accent);font-weight:700;letter-spacing:.005em}
 .btn.secondary{background:transparent;border:1px solid color-mix(in srgb,var(--text) 16%,transparent);color:var(--text);font-weight:600}
 .biz-i{border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+
+/* Share button on the cover: visitors only. The owner has Share in the bottom bar (this button stays in the page so that one can reuse it). */
+body.is-owner #shareBtn{display:none!important}
