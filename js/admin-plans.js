@@ -11,6 +11,7 @@ async function refreshPlanBadge(){
   if(typeof data==='number'){NEWPLAN=data;buildNav()}
 }
 const PL_NAME={student_pro:'Basic',business:'Business',premium:'Premium'};
+const owes=r=>r.refund_requested&&!r.refund_done_at;
 const plSt={pending:['Waiting for you','y'],approved:['Approved','g'],rejected:['Not approved','r'],cancelled:['Cancelled by customer','']};
 
 LOADERS.plans=async()=>{
@@ -22,7 +23,7 @@ LOADERS.plans=async()=>{
   const[a,b]=await Promise.all([sb.rpc('admin_plan_requests',{p_archived:false}),sb.rpc('admin_plan_requests',{p_archived:true})]);
   if(a.error){$('plqBox').innerHTML='<div class="empty">Could not load. Run sql/25-plan-purchases.sql in the Supabase SQL Editor first.</div>';return}
   PLQ.rows=a.data||[];PLQ.arch=b.data||[];PLQ.urls={};
-  NEWPLAN=PLQ.rows.filter(r=>r.status==='pending').length;buildNav();
+  NEWPLAN=PLQ.rows.filter(r=>r.status==='pending'||owes(r)).length;buildNav();
   drawPlq();
   /* screenshots are private: ask for a short-lived link for each one still stored */
   const all=PLQ.rows.concat(PLQ.arch).filter(r=>r.proof_path);
@@ -31,7 +32,8 @@ LOADERS.plans=async()=>{
 };
 
 function plqCard(r){
-  const st=plSt[r.status]||[r.status,''],pend=r.status==='pending';
+  let st=plSt[r.status]||[r.status,''];const pend=r.status==='pending',owe=owes(r);
+  if(r.status==='cancelled'&&r.refund_requested)st=r.refund_done_at?['Cancelled · refunded','g']:['Cancelled · refund requested','r'];
   const ORD3=['student_pro','business','premium'],same=r.status==='pending'&&ORD3.indexOf(r.now_plan)>=ORD3.indexOf(r.to_plan);
   const img=r.proof_path
     ?(PLQ.urls[r.id]?`<a href="${esc(PLQ.urls[r.id])}" target="_blank" rel="noopener"><img src="${esc(PLQ.urls[r.id])}" alt="Payment screenshot" style="max-width:100%;max-height:260px;border-radius:12px;border:1px solid #eadfe6;background:#fff"></a>`:'<div class="mut sm">Loading screenshot...</div>')
@@ -48,13 +50,16 @@ function plqCard(r){
       <input id="ref-${esc(r.id)}" data-ref="${esc(r.id)}" value="${esc(r.ref_no||'')}" maxlength="40" placeholder="Type it from your GCash app" style="flex:1 1 180px;min-width:150px" inputmode="numeric" autocomplete="off">
       <button class="btn sm" data-save="${esc(r.id)}">Save</button></div>
     ${r.admin_note||r.reviewed_by?`<div class="mut sm" style="margin-top:8px">${r.reviewed_by?'Reviewed by '+esc(r.reviewed_by)+' · '+esc(ODT(r.reviewed_at)):''}${r.admin_note?' · Note to customer: '+esc(r.admin_note):''}</div>`:''}
+    ${owe?`<div class="note" style="margin-top:10px;background:#fff3f0;border-radius:12px;padding:10px"><b>Refund owed: ${peso(r.amount)}.</b> The customer cancelled while the request was under review and their plan was never changed. Send ${peso(r.amount)} back by GCash, then type the refund reference and press Mark refund sent.
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input data-rref="${esc(r.id)}" maxlength="40" placeholder="Refund GCash reference" style="flex:1 1 180px;min-width:150px" inputmode="numeric" autocomplete="off"><button class="btn pri sm" data-refund="${esc(r.id)}">Mark refund sent</button></div></div>`:''}
+    ${r.refund_done_at?`<div class="mut sm" style="margin-top:8px">Refund sent ${esc(ODT(r.refund_done_at))} · reference ${esc(r.refund_ref||'')}</div>`:''}
     <div class="acts" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap">
       ${pend?`<button class="btn pri" data-ok="${esc(r.id)}">Approve</button><button class="btn dng" data-no="${esc(r.id)}">Reject</button>`
-        :`${r.proof_path?`<button class="btn dng sm" data-delimg="${esc(r.id)}">Delete screenshot</button>`:''}<button class="btn sm" data-arch="${esc(r.id)}" data-v="${r.archived?0:1}">${r.archived?'Move back':'Archive'}</button>`}
+        :`${r.proof_path&&!owe?`<button class="btn dng sm" data-delimg="${esc(r.id)}">Delete screenshot</button>`:''}${owe?'':`<button class="btn sm" data-arch="${esc(r.id)}" data-v="${r.archived?0:1}">${r.archived?'Move back':'Archive'}</button>`}${!owe&&isCEO()?`<button class="btn dng sm" data-del="${esc(r.id)}">Delete request (CEO)</button>`:''}`}
     </div></div>`;
 }
 function drawPlq(){
-  const pend=PLQ.rows.filter(r=>r.status==='pending'),done=PLQ.rows.filter(r=>r.status!=='pending');
+  const pend=PLQ.rows.filter(r=>r.status==='pending'||owes(r)),done=PLQ.rows.filter(r=>r.status!=='pending'&&!owes(r));
   const tabs=[['pending','Waiting for you',pend.length],['done','Done',done.length],['arch','Archived',PLQ.arch.length]];
   const L=PLQ.tab==='pending'?pend:PLQ.tab==='done'?done:PLQ.arch;
   $('plqBox').innerHTML=`<div class="seg" id="plqSeg" style="margin-bottom:12px">${tabs.map(t=>`<button class="${PLQ.tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]} (${t[2]})</button>`).join('')}</div>`
@@ -98,6 +103,14 @@ async function plqClick(e){
     if(!await confirmBox('Delete this screenshot?','The picture is removed for good. The reference number '+r.ref_no+', the amount and the dates stay on the record.','Delete screenshot',true))return;
     const res=await rpc('admin_plan_request_delete_proof',{p_id:id},'Screenshot deleted');if(!res.error)LOADERS.plans();return;
   }
+  b=e.target.closest('[data-refund]');
+  if(b){const id=b.dataset.refund,v=(document.querySelector(`[data-rref="${id}"]`)||{}).value||'';
+    const r=plqRow(id);if(!await confirmBox('Mark refund sent?','Only do this after you sent '+peso(r.amount)+' back to the customer by GCash. They get a message with the reference number.','Mark refund sent'))return;
+    const res=await rpc('admin_plan_request_refund_done',{p_id:id,p_ref:v.trim()},'Refund recorded. The customer was notified.');if(!res.error)LOADERS.plans();return}
+  b=e.target.closest('[data-del]');
+  if(b){const r=plqRow(b.dataset.del);
+    if(!await confirmBox('Delete '+r.ticket_no+' completely?','The record, its reference number and its screenshot are removed for good. Only do this if you do not need the proof any more. It is written to the activity log.','Delete request',true))return;
+    const res=await rpc('admin_plan_request_delete',{p_id:b.dataset.del},'Request deleted');if(!res.error)LOADERS.plans();return}
   b=e.target.closest('[data-arch]');
   if(b){const res=await rpc('admin_plan_request_archive',{p_id:b.dataset.arch,p_archived:b.dataset.v==='1'},b.dataset.v==='1'?'Archived':'Moved back');if(!res.error)LOADERS.plans()}
 }

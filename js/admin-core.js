@@ -17,7 +17,7 @@ const sbAdmin=SPLIT?window.supabase.createClient(ADMIN_URL,ADMIN_KEY,{auth:{stor
 /* these actions touch customers' cards and profiles, so they go to the MAIN project */
 const MAIN_RPC=new Set(['admin_cards','admin_users','admin_stats','admin_insights','admin_export','admin_generate_cards','admin_reset_card',
   'admin_set_stock','admin_stock','admin_set_verified','admin_set_plan','admin_tickets','admin_ticket_update','admin_ticket_archive','admin_ticket_delete',
-  'admin_plan_requests','admin_plan_request_ref','admin_plan_request_review','admin_plan_request_archive','admin_plan_request_delete_proof','admin_plan_request_count','admin_set_card_plan','admin_card_plans',
+  'admin_plan_requests','admin_plan_request_ref','admin_plan_request_review','admin_plan_request_archive','admin_plan_request_delete_proof','admin_plan_request_count','admin_plan_request_refund_done','admin_plan_request_delete','admin_set_card_plan','admin_card_plans',
   'set_card_disabled','admin_referral_lookup','admin_backup_tables','admin_backup_page','admin_backup_done','admin_backup_last']);
 const MAIN_BUCKETS=new Set(['support-files','plan-proofs']);
 const sb={

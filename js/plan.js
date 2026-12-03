@@ -8,6 +8,7 @@
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* The styles for the upgrade screens live here, so they always match this script (no stale-stylesheet mix-ups). */
 (function(){if(document.getElementById('planCss'))return;const s=document.createElement('style');s.id='planCss';s.textContent=`
+.prq-act{display:grid;gap:6px;margin-top:8px}.prq-act .prq-x{margin-top:0}
 /* Education and Work boxes: no border (any theme) */
 .eduroadmap-box,html[data-theme] .eduroadmap-box{border:0!important;box-shadow:none!important}
 .pl-wrap{position:relative}
@@ -183,7 +184,7 @@ function openPlanSheet(o){
   const dots=PLAN_ORDER.map((k,i)=>`<i class="${i===ci?'on':''}"></i>`).join('');
   const pr=pendingPlanReq();
   const foot=(pr?`<p class="up-note"><b>${esc(pr.ticket_no)}</b> is being checked. See it under the bell icon.</p>`:'')
-    +`<p class="up-note">Your plan belongs to your Google account for good. Plans cannot be downgraded or refunded. A Business or Premium card upgrades your account automatically when you claim it.</p>`
+    +`<p class="up-note">Your plan belongs to your Google account for good. Plans cannot be downgraded, and once a plan is granted it cannot be refunded. While an upgrade request is still under review you can cancel it and ask for a refund. A Business or Premium card upgrades your account automatically when you claim it.</p>`
     +`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
   $('plsBody').innerHTML=head+`<div class="pl-wrap"><button class="pl-arr l" id="plPrev" type="button" aria-label="Previous plan">&#8249;</button><div class="pl-rail" id="plRail">${cards}</div><button class="pl-arr r" id="plNext" type="button" aria-label="Next plan">&#8250;</button></div><div class="pl-dots" id="plDots">${dots}</div><div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
   $('plsBox').scrollTop=0;
@@ -291,7 +292,7 @@ async function openUpgrade(k){
     +`<p>These are LYNQ's only official contacts. We never ask for your password or a one-time code, and we only accept payment through the GCash account shown here. Only LYNQ's founders can see your screenshot, and it is used only to confirm this payment.</p></div>`
     +`<label class="up-file" for="upFile"><span id="upFileTxt">Upload payment screenshot</span></label><input type="file" id="upFile" accept="image/*" hidden><img id="upPrev" class="up-prev" alt="" hidden>`
     +`<textarea id="upNote" class="up-note-in" maxlength="300" rows="2" placeholder="Note for our team (optional)"></textarea>`
-    +`<label class="up-agree"><input type="checkbox" id="upAgree"><span>I understand plans cannot be downgraded or refunded, and my plan stays with my Google account.</span></label>`
+    +`<label class="up-agree"><input type="checkbox" id="upAgree"><span>I understand plans cannot be downgraded and are not refundable once granted. While my request is under review I can cancel it and ask for a refund. My plan stays with my Google account.</span></label>`
     +`<p class="up-err" id="upErr" role="alert"></p>`
     +`<div style="display:grid;gap:8px"><button class="gbtn primary" id="upSend" data-to="${k}" type="button">Send request</button><button class="gbtn" id="upBack" type="button">Back</button></div>`;
   $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
@@ -325,17 +326,23 @@ async function submitUpgrade(){
 /* the ticket shown at the top of the bell panel */
 function planReqHtml(){
   const L=PLAN_REQS.slice(0,5);if(!L.length)return '';
-  const txt={pending:'An admin is checking your payment screenshot and details.',approved:'Payment confirmed. Your plan is now active.',rejected:'We could not confirm this payment. You can send a new request.',cancelled:'You cancelled this request.'};
+  const txt={pending:'An admin is checking your payment screenshot and details. Your plan has not been changed yet.',approved:'Payment confirmed. Your plan is now active.',rejected:'We could not confirm this payment. You can send a new request.',cancelled:'You cancelled this request.'};
   const nm={pending:'Pending',approved:'Approved',rejected:'Not approved',cancelled:'Cancelled'};
-  return `<div class="prq-wrap"><div class="prq-title">Plan requests</div>`+L.map(r=>`<div class="prq"><div class="prq-h"><b>${esc(r.ticket_no)}</b><span class="prq-s s-${esc(r.status)}">${esc(nm[r.status]||r.status)}</span></div>`
-    +`<div class="prq-t">Upgrade to ${esc(r.to_label||PLAN_NAME[r.to_plan]||r.to_plan)} &middot; ${planPeso(r.amount)}</div><div class="prq-m">${esc(txt[r.status]||'')}${r.admin_note?` <i>Note: ${esc(r.admin_note)}</i>`:''}</div>`
+  return `<div class="prq-wrap"><div class="prq-title">Plan requests</div>`+L.map(r=>{
+    let st=r.status,label=nm[st]||st,msg=txt[st]||'';
+    if(st==='cancelled'&&r.refund_requested){st=r.refund_done_at?'approved':'pending';label=r.refund_done_at?'Refunded':'Refund requested';msg=r.refund_done_at?'Your refund was sent back to your GCash. See the message for the reference number.':'You cancelled and asked for a refund. Your plan was not changed. An admin will send the money back by GCash.'}
+    return `<div class="prq"><div class="prq-h"><b>${esc(r.ticket_no)}</b><span class="prq-s s-${esc(st)}">${esc(label)}</span></div>`
+    +`<div class="prq-t">Upgrade to ${esc(r.to_label||PLAN_NAME[r.to_plan]||r.to_plan)} &middot; ${planPeso(r.amount)}</div><div class="prq-m">${esc(msg)}${r.admin_note?` <i>Note: ${esc(r.admin_note)}</i>`:''}</div>`
     +`<div class="prq-d">Sent ${new Date(r.created_at).toLocaleString()}${r.reviewed_at?' &middot; Updated '+new Date(r.reviewed_at).toLocaleString():''}</div>`
-    +(r.status==='pending'?`<button class="btn prq-x" data-pr-cancel="${esc(r.id)}" type="button">Cancel request</button>`:'')+`</div>`).join('')+`</div>`;
+    +(r.status==='pending'?`<div class="prq-act"><button class="btn prq-x" data-pr-cancel="${esc(r.id)}" type="button">Cancel request</button><button class="btn prq-x" data-pr-cancel="${esc(r.id)}" data-refund="1" type="button">Cancel and ask for a refund</button></div>`:'')+`</div>`}).join('')+`</div>`;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-pr-cancel]');if(!b)return;
-  if(!await lynqDialog({title:'Cancel this request?',text:'If you already paid, please message us so we can sort it out. Plans are non-refundable.',ok:'Cancel request',cancel:true,cancelText:'Keep it'}))return;
-  const{error}=await supabaseClient.rpc('cancel_plan_request',{p_id:b.dataset.prCancel});
+  const refund=!!b.dataset.refund;
+  if(!await lynqDialog({title:refund?'Cancel and ask for a refund?':'Cancel this request?',
+    text:refund?'Your request is still under review, so your plan has not changed. We will send your payment back to your GCash and update you here.':'Your plan will not change. If you already paid and want your money back, choose "Cancel and ask for a refund" instead.',
+    ok:refund?'Ask for a refund':'Cancel request',cancel:true,cancelText:'Keep it'}))return;
+  const{error}=await supabaseClient.rpc('cancel_plan_request',{p_id:b.dataset.prCancel,p_refund:refund});
   if(error)return;
   await loadPlanReqs();await loadNotifs();drawNotifs();
 });
