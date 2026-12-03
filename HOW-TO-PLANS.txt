@@ -5,7 +5,8 @@ THE RULES (built into the database, nobody can bypass them)
  1. A plan belongs to the Google ACCOUNT, forever. If someone claims a Business or Premium card, their account is
     upgraded the moment they claim it. One card gives its plan one time.
  2. Plans only go up. Nobody can downgrade an account, not even a founder. Only a CEO can correct a mistake, and it is logged.
- 3. No refunds: the app says so before anyone pays. Nothing in the system pays money back.
+ 3. Refunds only while a request is STILL UNDER REVIEW (plan not granted yet): the customer can cancel and ask for a refund from their
+    ticket. Once a plan is granted there is no refund. Nothing pays money back by itself: you send it by GCash.
  4. If someone deletes their account, the plan goes with it. (Staff can set it again in Admin > Users.)
  5. Extra cards for the same person cost the Basic price. Their account is already upgraded.
 
@@ -35,3 +36,10 @@ WHAT YOU DO
  1. Run sql/25-plan-purchases.sql in the Supabase SQL Editor (run 23 and 24 first if you have not).
  2. Upload the files from the zip to GitHub (same folders), wait for Cloudflare, refresh the pages twice.
  3. Put your GCash QR picture at landing/shop/assets/gcash-qr.png (the app uses the same picture from lynq.ph).
+
+REFUNDS AND DELETING (sql/26-plan-refunds.sql, run it after 25)
+ * Customer cancels a pending request and chooses "Cancel and ask for a refund": the ticket shows "Refund requested", you get
+   an email, and the request stays under "Waiting for you" with a red box. Their plan is never changed.
+ * Send the money back by GCash, type the refund reference, press "Mark refund sent". The customer gets a message with it.
+ * A request with a refund still owed cannot be archived and its screenshot cannot be deleted.
+ * Only a CEO sees "Delete request (CEO)" on finished requests. It removes the record and screenshot for good and is written to the activity log.
