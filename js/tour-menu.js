@@ -73,35 +73,43 @@ function fitSc(){}
 function setSc(open,keep){
   if(!keep){if(open)sessionStorage.removeItem('sc_min');else sessionStorage.setItem('sc_min','1')}
   if(open)$('scStatus').textContent=SC_T;
-  const show=scVisitor&&!scSent;
-  $('scPanel').classList.toggle('hidden',!(show&&open));
+  const show=scVisitor&&!scSent,pn=$('scPanel');
+  pn.classList.remove('hidden');                       /* always in the page so it can slide */
+  pn.classList.toggle('open',show&&open);pn.setAttribute('aria-hidden',show&&open?'false':'true');
+  $('scBd').classList.toggle('on',show&&open);
   $('scBtn').classList.toggle('hidden',!show||open);
   document.body.classList.toggle('sc-open',show&&open);document.body.classList.toggle('sc-pill',show&&!open);
   document.body.classList.toggle('is-visitor',scVisitor);
+  if(!show)setTimeout(()=>pn.classList.add('hidden'),420);
 }
 const ico=k=>`<svg viewBox="0 0 24 24">${ICONS[k].svg.replace(/currentColor/g,ICONS[k].color)}</svg>`;
 function buildSharePanel(){
-  const ph='<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-  $('scPanel').innerHTML=`<div class="sch"><h4 id="scStatus">${SC_T}</h4><button id="scMin" type="button" aria-label="Minimize"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+  if(!$('scBd')){const bd=document.createElement('div');bd.id='scBd';bd.onclick=()=>setSc(false);document.body.appendChild(bd)}
+  $('scPanel').innerHTML=`<div class="sch"><h4 id="scStatus">${SC_T}</h4><button id="scMin" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+  <p class="scs">Add your name and one way to reach you. It goes straight to their inbox.</p>
   <div class="scg">
-  <label class="scf1"><span class="sci">Aa</span><input id="scName" type="text" placeholder="Name" maxlength="80" autocomplete="name"></label>
-  <label class="scf1">${ico('instagram')}<input id="scIg" type="text" placeholder="@instagram" maxlength="80" autocapitalize="off"></label>
-  <label class="scf1">${ico('facebook')}<input id="scFb" type="text" placeholder="Facebook" maxlength="200" autocapitalize="off"></label>
-  <label class="scf1">${ph}<input id="scPh" type="tel" placeholder="Phone" maxlength="30"></label>
-  <label class="scf1">${ico('website')}<input id="scLk" type="text" placeholder="Link" maxlength="300" autocapitalize="off"></label>
+  <label class="scf1"><span class="sci">Aa</span><input id="scName" type="text" placeholder="Your name" maxlength="80" autocomplete="name"></label>
+  <div class="scrow">
+    <select id="scKind" aria-label="Contact type"><option value="phone" selected>Phone</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option></select>
+    <input id="scVal" type="tel" placeholder="Phone number" maxlength="200" autocapitalize="off" autocomplete="tel">
+  </div>
   <button class="btn" id="scSend" type="button">Send</button>
   </div>`;
+  const PH={phone:['Phone number','tel'],facebook:['Facebook name or link','text'],instagram:['@instagram','text']};
+  $('scKind').onchange=()=>{const k=$('scKind').value;$('scVal').placeholder=PH[k][0];$('scVal').type=PH[k][1]};
   $('scMin').onclick=()=>setSc(false);
   $('scSend').onclick=async()=>{
     const v=id=>$(id).value.trim(),st=$('scStatus');
     if(!v('scName')){st.textContent='Please enter your name.';return}
+    if(!v('scVal')){st.textContent='Please add a way to reach you.';return}
     const k='sc_'+currentCardUid;
     if(Date.now()-(+localStorage.getItem(k)||0)<60000){st.textContent='Already sent. Try again in a minute.';return}
+    const kind=$('scKind').value;
     st.textContent='Sending...';
-    const{data,error}=await supabaseClient.rpc('share_contact',{p_card_uid:currentCardUid,p_name:v('scName'),p_instagram:v('scIg'),p_facebook:v('scFb'),p_phone:v('scPh'),p_link:v('scLk')});
+    const{data,error}=await supabaseClient.rpc('share_contact',{p_card_uid:currentCardUid,p_name:v('scName'),p_instagram:kind==='instagram'?v('scVal'):'',p_facebook:kind==='facebook'?v('scVal'):'',p_phone:kind==='phone'?v('scVal'):'',p_link:''});
     if(error||data!==true){st.textContent='Could not send. Try again later.';return}
     localStorage.setItem(k,Date.now());st.textContent='Sent! The owner will see it.';setTimeout(()=>{scSent=true;setSc(false,true)},1800);
-    ['scName','scIg','scFb','scPh','scLk'].forEach(id=>$(id).value='');
+    ['scName','scVal'].forEach(id=>$(id).value='');
   };
 }
 

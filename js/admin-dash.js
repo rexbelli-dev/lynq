@@ -6,12 +6,12 @@ LOADERS.dash=loadDash;
 async function loadDash(){
   const p=$('p-dash');
   if(!p.dataset.ready)p.innerHTML=pageHead('Dashboard','How LYNQ is doing')+'<div class="empty">Loading…</div>';
-  const[st,ins,fin]=await Promise.all([sb.rpc('admin_stats'),sb.rpc('admin_insights',{p_days:DASH_DAYS}),isFounder()?sb.rpc('fin_list'):Promise.resolve({})]);
+  const[st,ins,fin,bk]=await Promise.all([sb.rpc('admin_stats'),sb.rpc('admin_insights',{p_days:DASH_DAYS}),isFounder()?sb.rpc('fin_list'):Promise.resolve({}),isFounder()?sb.rpc('admin_backup_last'):Promise.resolve({})]);
   const s=st.data,i=ins.data;
   if(!s){p.innerHTML=pageHead('Dashboard','')+'<div class="empty">Could not load. Check your connection and the SQL step.</div>';return}
   p.dataset.ready=1;OPENREP=(i&&i.open_reports)||0;buildNav();if(typeof refreshOrdBadge==='function')refreshOrdBadge();if(typeof refreshRevBadge==='function')refreshRevBadge();
   const claimedPct=s.cards?Math.round(100*s.claimed/s.cards):0;
-  const last=+localStorage.getItem('lynq_last_backup')||0,days=last?Math.floor((Date.now()-last)/864e5):null,warn=days===null||days>=7;
+  const lastAt=bk&&bk.data&&bk.data.at?new Date(bk.data.at).getTime():0,days=lastAt?Math.floor((Date.now()-lastAt)/864e5):null,warn=days===null||days>=14,bkMissing=!!(bk&&bk.error);
   let money='';
   if(fin.data){
     const M=computeMoney(fin.data.rows,fin.data.settings);
@@ -38,15 +38,32 @@ async function loadDash(){
     <div class="card"><h3>Themes in use</h3>${hbars(((i&&i.themes)||[]).map(x=>({k:x.k,n:+x.n})),null,'#1B1220')}</div>
     <div class="card"><h3>Busiest cards</h3>${hbars(((i&&i.top_cards)||[]).map(x=>({k:x.uid,n:+x.n})))}</div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Backup</h3>
-    <div class="${warn?'note':'note ok'}">${days===null?'No backup downloaded from this device yet.':'Last backup from this device: '+(days===0?'today':days+' day'+(days>1?'s':'')+' ago')+'.'}${warn?' Download one now and keep it somewhere private.':''}</div>
-    <button class="btn pri" id="bkBtn">${ic('download')}Download backup (JSON)</button>
-    <div class="mut sm" style="margin-top:8px">Photos stay in Supabase Storage and are not inside this file. Do this weekly and before big changes.</div></div>`;
+  ${isFounder()?`<div class="card" style="margin-top:14px"><h3>Full database backup</h3>
+    ${bkMissing?'<div class="note">Run <b>sql/15-full-backup.sql</b> in Supabase (SQL Editor) once to turn this on.</div>':`<div class="${warn?'note':'note ok'}">${days===null?'No full backup has been downloaded yet.':'Last full backup: '+(days===0?'today':days+' day'+(days>1?'s':'')+' ago')+'.'}${warn?' Time for a new one. Do it every 2 weeks (or at least monthly) and keep the file somewhere private.':''}</div>
+    <button class="btn pri" id="bkBtn">${ic('download')}Download full backup (JSON)</button>
+    <div class="mut sm" id="bkProg" style="margin-top:8px">Contains every table (cards, profiles, taps, contacts, reports, money, orders, reviews, shop, team, logs), the list of accounts (email only) and the list of stored files. Not included: passwords, API secrets, and the photo files themselves (they stay in Supabase Storage).</div>`}</div>`:''}</div>`;
 }
 $('p-dash').addEventListener('click',async e=>{
   const d=e.target.closest('[data-days]');if(d){DASH_DAYS=+d.dataset.days;loadDash();return}
   if(!e.target.closest('#bkBtn'))return;
-  const{data,error}=await sb.rpc('admin_export');if(error||!data){toast('Could not export',true);return}
-  download('lynq-backup-'+today()+'.json',JSON.stringify(data,null,1),'application/json');
-  localStorage.setItem('lynq_last_backup',Date.now());toast('Backup downloaded');loadDash();
+  const btn=$('bkBtn'),prog=$('bkProg');btn.disabled=true;
+  try{
+    const t=await sb.rpc('admin_backup_tables');if(t.error||!Array.isArray(t.data))throw new Error(t.error?t.error.message:'no list');
+    const tables=t.data,total=tables.reduce((n,x)=>n+Number(x.rows),0),parts=['{"app":"LYNQ 2027","kind":"full-backup","exported_at":'+JSON.stringify(new Date().toISOString())+',"exported_by":'+JSON.stringify((ME&&ME.email)||'')+',"counts":'+JSON.stringify(Object.fromEntries(tables.map(x=>[x.name,Number(x.rows)])))+',"tables":{'];
+    let done=0,ok=true,first=true;
+    for(const x of tables){
+      const rows=[];
+      for(let off=0;off<Number(x.rows);off+=200){
+        const r=await sb.rpc('admin_backup_page',{p_table:x.name,p_offset:off,p_limit:200});
+        if(r.error||!Array.isArray(r.data))throw new Error(x.name+': '+(r.error?r.error.message:'bad page'));
+        rows.push(...r.data);done+=r.data.length;prog.textContent='Backing up... '+Math.min(100,Math.round(100*done/Math.max(1,total)))+'% ('+x.name+')';
+      }
+      if(rows.length<Number(x.rows))ok=false;   /* rows changed while reading is fine; fewer than expected is flagged */
+      parts.push((first?'':',')+JSON.stringify(x.name)+':'+JSON.stringify(rows));first=false;
+    }
+    parts.push('},"complete":'+ok+'}');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download='lynq-full-backup-'+today()+'.json';a.click();
+    await sb.rpc('admin_backup_done',{p_rows:total});
+    toast(ok?'Full backup downloaded':'Backup downloaded (some rows changed while reading; run it again to be sure)');loadDash();
+  }catch(err){btn.disabled=false;prog.textContent='';toast('Backup failed: '+(err.message||err),true)}
 });
