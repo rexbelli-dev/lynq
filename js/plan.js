@@ -15,11 +15,11 @@ const PLAN_NAME={student_pro:'Basic',business:'Business',premium:'Premium'};
 const PLAN_ICON={student_pro:'user',business:'store',premium:'crown'};
 /* Wording of the plan sheet. 'adds' = what that plan unlocks on top of the one before it. */
 const PLAN_INFO={
- student_pro:{tag:'For students and young professionals',best:'A complete profile for students and young professionals who want one tap to share who they are.',
+ student_pro:{price:'\u20B1250',priceNote:'Card included. No extra cost.',tag:'For students and young professionals',best:'A complete profile for students and young professionals who want one tap to share who they are.',
   adds:['Up to 8 links','Education roadmap and work experience','All preset and special themes','Your own QR code and share link','Visitor notes and shared contacts inbox','Referral code']},
- business:{tag:'For shops, freelancers and small businesses',best:'For salons, cafes, online sellers, freelancers and small businesses that want customers to book or order.',
-  adds:['Up to 15 links','Business mode: services and products with prices and photos','Book now or Order now button and a status badge','Analytics: taps and most-clicked links','Business badge on your profile']},
- premium:{tag:'For professionals, creators and teams',best:'For professionals, creators and growing brands who want everything and the most room to stand out.',
+ business:{price:'\u20B1350',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses',best:'For salons, cafes, online sellers, freelancers and small businesses that want customers to book or order.',
+  adds:['Up to 15 links','Business mode: list services and products with prices','Up to 3 pictures displayed on your profile','Book now or Order now button and a status badge','Analytics: taps and most-clicked links','Business badge on your profile']},
+ premium:{price:'\u20B1450',priceNote:'Card + Premium plan',tag:'For professionals, creators and teams',best:'For professionals, creators and growing brands who want everything and the most room to stand out.',
   adds:['Up to 30 links','Custom color theme: pick any color you like','Premium badge on your profile','Everything in Business']}
 };
 const planSvg=n=>uiIcon(n);
@@ -62,9 +62,9 @@ function openPlanSheet(o){
   const cards=PLAN_ORDER.map((k,i)=>{
     const I=PLAN_INFO[k],on=i<=ci;
     return `<div class="pl-c${k===cur?' cur':''}"><div class="pl-h"><span class="pl-i">${planSvg(PLAN_ICON[k])}</span><div><b>${PLAN_NAME[k]}</b><small>${esc(I.tag)}</small></div>${k===cur?'<em>Your plan</em>':''}</div>`
-      +`<p class="pl-b">${esc(I.best)}</p><ul>${I.adds.map(f=>`<li class="${on?'on':'off'}">${planSvg(on?'check':'lock')}<span>${esc(f)}</span></li>`).join('')}</ul>${on?'':`<div class="pl-u">Unlocks with ${PLAN_NAME[k]}</div>`}</div>`;
+      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p><ul>${I.adds.map(f=>`<li class="${on?'on':'off'}">${planSvg(on?'check':'lock')}<span>${esc(f)}</span></li>`).join('')}</ul>${on?'':`<div class="pl-u">Unlocks with ${PLAN_NAME[k]}</div>`}</div>`;
   }).join('');
-  const foot=(cur!=='premium'?'<button class="gbtn primary" id="plsUp" type="button">Ask about upgrading</button>':'')+`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
+  const foot=(cur!=='premium'?'<button class="gbtn primary" id="plsUp" type="button">Ask about upgrading on Instagram</button>':'')+`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
   $('plsBody').innerHTML=head+cards+`<div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
   $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
 }
@@ -106,6 +106,15 @@ async function planWelcome(){
 $('planPill').addEventListener('click',()=>{if(isOwner)openPlanSheet({});else if(state.plan==='business'||state.plan==='premium')openVisitorPlan(state.plan)});
 $('plsOv').addEventListener('click',e=>{
   if(e.target===$('plsOv')||e.target.closest('[data-pls-close]'))closePlanSheet();
-  else if(e.target.closest('#plsUp'))window.open(COMMUNITY_URL,'_blank','noopener');
+  else if(e.target.closest('#plsUp'))window.open(UPGRADE_URL,'_blank','noopener');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlanSheet()});
+
+/* shown when the owner tries to add more links than their plan allows */
+async function planLimitNudge(){
+  const next=PLAN&&PLAN.plan==='student_pro'?'Business':PLAN&&PLAN.plan==='business'?'Premium':'';
+  const more=next==='Business'?15:next==='Premium'?30:0;
+  const text='Your '+PLAN_NAME[PLAN.plan]+' plan allows up to '+planLinks()+' links. Remove one to add another.'+(next?' '+next+' allows up to '+more+'.':'');
+  if(!next){lynqAlert(text,'Link limit reached');return}
+  if(await lynqDialog({title:'Link limit reached',text,ok:'Upgrade on Instagram',cancel:true,cancelText:'Not now'}))window.open(UPGRADE_URL,'_blank','noopener');
+}

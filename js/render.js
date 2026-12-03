@@ -81,6 +81,8 @@ function render(){
   $('galT').classList.toggle('hidden',!BZ().on);document.querySelector('.tiles').classList.toggle('hidden',!BZ().on);
 
   const work=state.work||[];
+  {const wb=$('workBox');wb.classList.toggle('hidden',!work.length);
+   if(work.length){const w0=work[0];$('workSummary').textContent='Work: '+w0.role+(w0.company?' \u2014 '+w0.company:'');$('workMore').textContent='+'+(work.length-1);$('workMore').classList.toggle('hidden',work.length<2)}}
   $('workEl').innerHTML=work.map(w=>`<div class="workrow"><b>${esc(w.role)}</b>${w.company?' — '+esc(w.company):''}${w.duration?` <span class="dur">(${esc(w.duration)})</span>`:''}</div>`).join('');
   $('workList').innerHTML=work.map((w,i)=>`<div class="worklistitem"><span>${esc(w.role)}${w.company?' — '+esc(w.company):''}${w.duration?' ('+esc(w.duration)+')':''}</span><span class="rm" data-i="${i}">×</span></div>`).join('');
   $('workList').querySelectorAll('.rm').forEach(el=>el.onclick=()=>{state.work.splice(+el.dataset.i,1);render()});

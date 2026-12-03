@@ -12,6 +12,7 @@ const ADMIN_SPLIT=!/PASTE/.test(ADMIN_URL+ADMIN_ANON_KEY);
 const adminClient=ADMIN_SPLIT?window.supabase.createClient(ADMIN_URL,ADMIN_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):supabaseClient;
 const ADMIN_BASE=ADMIN_SPLIT?ADMIN_URL:SUPABASE_URL;
 /* where "Get your own LYNQ card" sends people. A Messenger link works well: https://m.me/YOURPAGE (the ?ref= code shows up in your inbox) */
+const UPGRADE_URL='https://www.instagram.com/lynq.ph/';        // "Ask about upgrading" opens LYNQ's Instagram
 const COMMUNITY_URL='https://m.me/cm/o9AXOlYLAw4_DUXC/';   // LYNQ Messenger Community
 const GET_LYNQ_URL='https://lynq.ph/shop';
 const $=id=>document.getElementById(id);

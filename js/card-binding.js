@@ -143,6 +143,7 @@ async function init(){
   await handleNfcCardBinding().catch(()=>infoScreen('Please tap your LYNQ card','Or paste your LYNQ portfolio exact URL.'));
 
   $('eduRoadmapToggle').addEventListener('click',()=>$('eduRoadmapBox').classList.toggle('open'));
+  $('workToggle').addEventListener('click',()=>$('workBox').classList.toggle('open'));
   $('shareBtn').addEventListener('click',async()=>{
     const d={title:state.name?`${state.name}'s LYNQ Profile`:'LYNQ Profile',text:`Check out ${state.name||'this'} digital portfolio card!`,url:shareUrl()};
     try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(shareUrl());lynqAlert('Profile link copied to clipboard!')}}catch(_e){}
@@ -192,7 +193,7 @@ async function init(){
   });
   $('addLinkBtn').addEventListener('click',()=>{
     const platform=$('platformSel').value,url=$('linkUrl').value.trim();if(!url)return;
-    if(state.links.length>=planLinks()){lynqAlert('Your plan allows up to '+planLinks()+' links. Remove one to add another.','Link limit reached');return}
+    if(state.links.length>=planLinks()){planLimitNudge();return}
     state.links.push({platform,url,customName:platform==='website'?$('customNameInput').value.trim():'',logo:platform==='website'?pendingLogo:''});pendingLogo='';syncLogoUI();
     $('linkUrl').value=platform==='whatsapp'?'https://wa.me/':'';$('customNameInput').value='';render();
   });
