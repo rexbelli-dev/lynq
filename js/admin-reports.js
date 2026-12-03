@@ -36,7 +36,8 @@ $('p-rep').addEventListener('click',async e=>{
   if(k==='block'){await rpc('set_card_disabled',{p_uid:b.dataset.u,p_disabled:b.dataset.v==='true'},'Done')}
   else if(k==='reset'){if(!await confirmBox('Reset '+b.dataset.u+'?','The owner loses this card.','Reset card',true))return;await rpc('admin_reset_card',{p_uid:b.dataset.u},'Card reset')}
   else if(k==='archive'||k==='restore'){await rpc('admin_ticket_archive',{p_id:id,p_archive:k==='archive'},k==='archive'?'Archived':'Restored')}
-  else if(k==='delete'){if(!await confirmBox('Delete this report?','It is removed for good, including the attached picture. Archive it instead if you may need it later.','Delete forever',true))return;await rpc('admin_ticket_delete',{p_id:id},'Deleted')}
+  else if(k==='delete'){if(!await confirmBox('Delete this report?','It is removed for good, including the attached picture. Archive it instead if you may need it later.','Delete forever',true))return;const tk=REP_DATA.find(x=>String(x.id)===String(id));if(tk&&tk.image_path){const rm=await sb.storage.from('support-files').remove([tk.image_path]);if(rm.error){toast('Could not remove the picture: '+rm.error.message,true);return}}
+    await rpc('admin_ticket_delete',{p_id:id},'Deleted')}
   else{const reply=($('r-'+id)||{}).value||'';await rpc('admin_ticket_update',{p_id:id,p_status:k==='reply'?b.dataset.s:k,p_reply:reply},k==='reply'?'Reply sent':'Updated')}
   loadReports();
 });

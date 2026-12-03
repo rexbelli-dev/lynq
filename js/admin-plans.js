@@ -72,6 +72,16 @@ async function plqSaveRef(id){
   const res=await rpc('admin_plan_request_ref',{p_id:id,p_ref:v||null});
   if(res.error)return false;if(r)r.ref_no=v||null;return true;
 }
+/* Supabase only lets files be deleted through the Storage API: check first, remove the file, then confirm in the database */
+async function plqRemoveFile(fn,id){
+  const c=await rpc(fn,{p_id:id,p_confirm:false});if(c.error)return false;
+  const path=c.data;
+  if(path){
+    const rm=await sb.storage.from('plan-proofs').remove([path]);
+    if(rm.error||!(rm.data&&rm.data.length)){toast('Could not remove the picture. Run sql/27-plan-messages.sql first.',true);return false}
+  }
+  const f=await rpc(fn,{p_id:id,p_confirm:true});return !f.error;
+}
 async function plqClick(e){
   const seg=e.target.closest('#plqSeg button');if(seg){PLQ.tab=seg.dataset.t;drawPlq();return}
   let b=e.target.closest('[data-save]');
@@ -101,7 +111,7 @@ async function plqClick(e){
     const r=plqRow(id);
     if(!r.ref_no){toast('Type the GCash reference number first, so the proof is kept',true);return}
     if(!await confirmBox('Delete this screenshot?','The picture is removed for good. The reference number '+r.ref_no+', the amount and the dates stay on the record.','Delete screenshot',true))return;
-    const res=await rpc('admin_plan_request_delete_proof',{p_id:id},'Screenshot deleted');if(!res.error)LOADERS.plans();return;
+    if(await plqRemoveFile('admin_plan_request_delete_proof',id))toast('Screenshot deleted');LOADERS.plans();return
   }
   b=e.target.closest('[data-refund]');
   if(b){const id=b.dataset.refund,v=(document.querySelector(`[data-rref="${id}"]`)||{}).value||'';
@@ -110,7 +120,7 @@ async function plqClick(e){
   b=e.target.closest('[data-del]');
   if(b){const r=plqRow(b.dataset.del);
     if(!await confirmBox('Delete '+r.ticket_no+' completely?','The record, its reference number and its screenshot are removed for good. Only do this if you do not need the proof any more. It is written to the activity log.','Delete request',true))return;
-    const res=await rpc('admin_plan_request_delete',{p_id:b.dataset.del},'Request deleted');if(!res.error)LOADERS.plans();return}
+    if(await plqRemoveFile('admin_plan_request_delete',b.dataset.del))toast('Request deleted');LOADERS.plans();return}
   b=e.target.closest('[data-arch]');
   if(b){const res=await rpc('admin_plan_request_archive',{p_id:b.dataset.arch,p_archived:b.dataset.v==='1'},b.dataset.v==='1'?'Archived':'Moved back');if(!res.error)LOADERS.plans()}
 }

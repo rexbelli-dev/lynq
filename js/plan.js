@@ -272,7 +272,7 @@ function planShrink(file,max){
     const img=new Image(),u=URL.createObjectURL(file);
     img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');
       c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-      c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('image'))},'image/jpeg',.85)};
+      c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('image'))},'image/jpeg',.6)};
     img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read that image.'))};img.src=u;
   });
 }
@@ -301,7 +301,7 @@ async function pickProof(inp){
   const f=inp.files[0],err=$('upErr');err.textContent='';upBlob=null;
   if(!f){$('upPrev').hidden=true;$('upFileTxt').textContent='Upload payment screenshot';return}
   if(f.size>20*1024*1024){err.textContent='That image is too large (max 20 MB).';inp.value='';return}
-  try{upBlob=await planShrink(f,1600)}catch(ex){err.textContent=ex.message||'Could not read that image.';inp.value='';return}
+  try{upBlob=await planShrink(f,1000)}catch(ex){err.textContent=ex.message||'Could not read that image.';inp.value='';return}
   $('upPrev').src=URL.createObjectURL(upBlob);$('upPrev').hidden=false;$('upFileTxt').textContent='Change screenshot';
 }
 async function submitUpgrade(){

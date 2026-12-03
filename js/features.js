@@ -68,7 +68,7 @@ function drawNotifs(){
     if(it.k==='a'){const a=it.a,fresh=!st.seen.includes(a.id);
       return`<div class="note-item ann" style="${fresh?'background:rgba(127,127,127,.1);border-radius:10px;padding:10px 8px':''}"><span class="del-note" onclick="hideAnn('${esc(a.id)}')" role="button" aria-label="Remove announcement">Delete</span><span class="ann-tag">Announcement</span><b style="color:var(--text);display:block;padding-right:56px">${esc(a.title)}</b>${a.image_path?`<img class="ann-img" src="${esc(annPic(a.image_path))}" alt="" loading="lazy">`:''}<div style="font-size:13px;margin-top:4px;white-space:pre-line">${esc(a.body||'')}</div>${link(a)}<div style="font-size:11px;color:var(--sub);margin-top:3px">${new Date(a.created_at).toLocaleString()}</div></div>`}
     const n=it.n;
-    return`<div class="note-item" style="${n.read?'':'background:rgba(127,127,127,.1);border-radius:10px;padding:10px 8px'}"><span class="del-note" onclick="delNotif('${esc(String(n.id))}')" role="button" aria-label="Delete notification">Delete</span><b style="color:var(--text);display:block;padding-right:56px">${esc(n.title)}</b><div style="font-size:13px;margin-top:2px">${esc(n.body||'')}</div><div style="font-size:11px;color:var(--sub);margin-top:3px">${new Date(n.created_at).toLocaleString()}</div></div>`}).join(''):'No notifications yet.';
+    return`<div class="note-item" style="${n.read?'':'background:rgba(127,127,127,.1);border-radius:10px;padding:10px 8px'}">${n.locked?'':`<span class="del-note" onclick="delNotif('${esc(String(n.id))}')" role="button" aria-label="Delete notification">Delete</span>`}<b style="color:var(--text);display:block;${n.locked?'':'padding-right:56px'}">${esc(n.title)}</b><div style="font-size:13px;margin-top:2px">${esc(n.body||'')}</div><div style="font-size:11px;color:var(--sub);margin-top:3px">${new Date(n.created_at).toLocaleString()}</div></div>`}).join(''):'No notifications yet.';
   if(typeof planReqHtml==='function')$('notifList').insertAdjacentHTML('afterbegin',planReqHtml());
 }
 function hideAnn(id){const st=annState();if(!st.hidden.includes(id))st.hidden.push(id);annSave(st);anns=anns.filter(a=>a.id!==id);drawNotifs();setDot()}
@@ -77,11 +77,11 @@ async function delNotif(id){
   if(error)return;notifs=notifs.filter(n=>String(n.id)!==id);drawNotifs();setDot();
 }
 async function clearNotifs(){
-  if(!confirm('Delete all notifications?'))return;
+  if(!confirm('Delete all notifications? Plan and payment messages stay.'))return;
   const{error}=await supabaseClient.rpc('delete_all_notifications');
   if(error)return;
   const st=annState();anns.forEach(a=>{if(!st.hidden.includes(a.id))st.hidden.push(a.id)});annSave(st);
-  notifs=[];anns=[];drawNotifs();$('bellDot').classList.add('hidden');
+  notifs=notifs.filter(n=>n.locked);anns=[];drawNotifs();setDot();
 }
 async function openNotifs(){
   await loadNotifs();
