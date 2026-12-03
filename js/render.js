@@ -82,7 +82,7 @@ function render(){
     if(!editing){row.href=safeUrl(l.url);row.target='_blank';row.rel='noopener'}
     const col=is==='match'?t.accent:meta.color;
     const svg=meta.svg.replace(/fill="currentColor"/g,`fill="${col}"`).replace(/stroke="currentColor"/g,`stroke="${col}"`);
-    row.innerHTML=`${(l.platform==='website'&&l.logo)?`<img class="lgo" src="${l.logo}" alt="">`:`<svg viewBox="0 0 24 24">${svg}</svg>`}<span>${esc((l.platform==='website'&&l.customName)?l.customName:meta.label)}</span>`;
+    row.innerHTML=`${(l.platform==='website'&&safeImg(l.logo))?`<img class="lgo" src="${esc(safeImg(l.logo))}" alt="">`:`<svg viewBox="0 0 24 24">${svg}</svg>`}<span>${esc((l.platform==='website'&&l.customName)?l.customName:meta.label)}</span>`;
     if(editing){if(l.platform==='website'){const lb=document.createElement('span');lb.className='lgbtn';lb.textContent=l.logo?'Change logo':'Add logo';lb.onclick=()=>logoPick(u=>{l.logo=u;render()});row.appendChild(lb)}const rm=document.createElement('span');rm.className='rm';rm.textContent='×';rm.onclick=()=>{state.links.splice(i,1);render()};row.appendChild(rm)}
     le.appendChild(row);
   });

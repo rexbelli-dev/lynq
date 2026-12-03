@@ -5,11 +5,19 @@
 const SUPABASE_URL='https://cmiuramqfgwyumniedfv.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_yegka1PYoQm-U1dpEJJJHA_qbb1ujc6';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+/* The ADMIN project holds announcements and theme logos (public, read-only here). Paste its values after creating it;
+   until then the profile app keeps reading them from the main project exactly like before. */
+const ADMIN_URL='PASTE_NEW_ADMIN_PROJECT_URL',ADMIN_ANON_KEY='PASTE_NEW_ADMIN_PROJECT_PUBLISHABLE_KEY';
+const ADMIN_SPLIT=!/PASTE/.test(ADMIN_URL+ADMIN_ANON_KEY);
+const adminClient=ADMIN_SPLIT?window.supabase.createClient(ADMIN_URL,ADMIN_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):supabaseClient;
+const ADMIN_BASE=ADMIN_SPLIT?ADMIN_URL:SUPABASE_URL;
 /* where "Get your own LYNQ card" sends people. A Messenger link works well: https://m.me/YOURPAGE (the ?ref= code shows up in your inbox) */
 const COMMUNITY_URL='https://m.me/cm/o9AXOlYLAw4_DUXC/';   // LYNQ Messenger Community
 const GET_LYNQ_URL='https://lynq.ph/shop';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Pictures: only https links or small embedded images are allowed. Anything else becomes empty. */
+const safeImg=u=>{u=String(u??'');return(/^https:\/\/[^\s"'<>()\\]+$/i.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/i.test(u))?u:''};
 const safeUrl=u=>/^(https?:|mailto:|tel:)/i.test(u)?u:'https://'+u;
 
 const ICONS={

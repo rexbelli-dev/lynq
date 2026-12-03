@@ -94,15 +94,15 @@ const WS=[
  {k:'link',t:'Add your first link',s:'Instagram, Facebook, WhatsApp or any website.'}
 ];
 function wizPreview(){
-  const t=getTheme(),cv=state.cover?`url(${state.cover}) center/cover`:t.cover;
+  const t=getTheme(),cv=safeImg(state.cover)?`url(${safeImg(state.cover)}) center/cover`:t.cover;
   const nm=(state.name&&state.name!=='Your Name')?state.name:'Your name',bi=(state.bio&&state.bio!==DEFAULT_STATE.bio)?state.bio:'Your bio';
-  return `<div class="wz-prev"><div class="wp-cover" style="background:${cv}"></div><div class="wp-body"><div class="wp-av" style="background:${t.accent}">${state.avatar?`<img src="${state.avatar}" alt="">`:esc(initials())}</div><div class="wp-tx"><b id="wpName">${esc(nm)}</b><span id="wpBio">${esc(bi)}</span></div></div></div>`;
+  return `<div class="wz-prev"><div class="wp-cover" style="background:${cv}"></div><div class="wp-body"><div class="wp-av" style="background:${t.accent}">${state.avatar?`<img src="${esc(safeImg(state.avatar))}" alt="">`:esc(initials())}</div><div class="wp-tx"><b id="wpName">${esc(nm)}</b><span id="wpBio">${esc(bi)}</span></div></div></div>`;
 }
 function wiz(i,dir=1){
   if(i>=WS.length)return wizDone();
   const w=WS[i],k=w.k,isImg=k==='avatar'||k==='cover';let b='';
-  if(k==='avatar')b=`<div class="pv" id="pv">${state.avatar?`<img src="${state.avatar}" alt="">`:`<span>${esc(initials())}</span>`}</div>`;
-  if(k==='cover')b=`<div class="pv cv" id="pv">${state.cover?`<img src="${state.cover}" alt="">`:'Tap to choose'}</div>`;
+  if(k==='avatar')b=`<div class="pv" id="pv">${state.avatar?`<img src="${esc(safeImg(state.avatar))}" alt="">`:`<span>${esc(initials())}</span>`}</div>`;
+  if(k==='cover')b=`<div class="pv cv" id="pv">${state.cover?`<img src="${esc(safeImg(state.cover))}" alt="">`:'Tap to choose'}</div>`;
   if(k==='theme')b=`<div class="wprev" id="wPrev"></div><div class="wthemes" id="wThemes"></div><div id="wCustom" class="fgrp hidden"><div class="wdots" id="wDots"></div><div class="wseg"><button data-m="light">Light</button><button data-m="dark">Dark</button></div></div>`;
   if(k==='name')b=`<input class="gfield" id="wName" maxlength="40" placeholder="Your full name" value="${state.name==='Your Name'?'':esc(state.name)}" autocomplete="name">`;
   if(k==='bio')b=`<textarea class="gfield" id="wBio" maxlength="220" placeholder="Tell people who you are...">${state.bio===DEFAULT_STATE.bio?'':esc(state.bio)}</textarea>`;

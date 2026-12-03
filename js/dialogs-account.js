@@ -88,8 +88,8 @@ function bizHTML(){
   const b=BZ();if(!b.on)return '';
   const ph=gPhotos().slice(0,3);
   if(!(b.items.length||ph.length||b.book||b.msg))return '';
-  const items=b.items.map(it=>`<div class="biz-i">${it.photo?`<img src="${it.photo}" alt="">`:''}<div class="biz-x"><b>${esc(it.name)}</b>${it.desc?`<span>${esc(it.desc)}</span>`:''}</div>${it.price?`<div class="biz-p">${esc(it.price)}</div>`:''}</div>`).join('');
-  const photos=ph.length?`<div class="biz-ph n${ph.length}">${ph.map((u,i)=>`<img src="${u}" alt="" data-gi="${i}">`).join('')}</div>`:'';
+  const items=b.items.map(it=>`<div class="biz-i">${safeImg(it.photo)?`<img src="${esc(safeImg(it.photo))}" alt="">`:''}<div class="biz-x"><b>${esc(it.name)}</b>${it.desc?`<span>${esc(it.desc)}</span>`:''}</div>${it.price?`<div class="biz-p">${esc(it.price)}</div>`:''}</div>`).join('');
+  const photos=ph.length?`<div class="biz-ph n${ph.length}">${ph.map((u,i)=>safeImg(u)?`<img src="${esc(safeImg(u))}" alt="" data-gi="${i}">`:'').join('')}</div>`:'';
   const btn=(u,l,k,c)=>u?`<a class="btn ${c}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener" data-trk="${k}">${l}</a>`:'';
   return `<div class="biz">${items?`<div class="biz-t">Services &amp; products</div>${items}`:''}${photos}<div class="biz-b">${btn(b.book,esc(b.btn||'Book now'),'booking','')}${btn(b.msg,'Message us','message','secondary')}</div></div>`;
 }

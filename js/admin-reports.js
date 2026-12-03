@@ -22,7 +22,7 @@ async function drawReports(){
   (L.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:start">`+L.map(t=>`<div class="card" style="margin:0"><div class="row sp"><b>${esc(t.category)}</b><span class="chip ${t.status==='resolved'?'g':t.status==='in_progress'?'y':'r'}">${esc(String(t.status).replace('_',' '))}</span></div>
   <div class="mut sm" style="margin:4px 0;overflow-wrap:anywhere">${esc(t.name||'(no name yet)')} · ${esc(t.email||'')} · Card <code>${esc(t.card_uid||'none')}</code> · ${new Date(t.created_at).toLocaleString()}</div>
   <div style="white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere">${esc(t.message)}</div>
-  ${urls[t.id]?`<a href="${urls[t.id]}" target="_blank" rel="noopener"><img src="${urls[t.id]}" alt="Attached picture" style="max-width:100%;max-height:200px;border-radius:12px;margin:6px 0"></a>`:''}
+  ${urls[t.id]?`<a href="${esc(urls[t.id])}" target="_blank" rel="noopener"><img src="${esc(urls[t.id])}" alt="Attached picture" style="max-width:100%;max-height:200px;border-radius:12px;margin:6px 0"></a>`:''}
   ${t.staff_reply?`<div class="mut sm">Last reply: ${esc(t.staff_reply)}</div>`:''}
   ${REP_VIEW==='active'?`<div class="fld" style="margin:10px 0"><label for="r-${esc(t.id)}">Reply (the customer sees it in their notifications)</label><textarea id="r-${esc(t.id)}" placeholder="Write a reply…"></textarea></div>
   <div class="row"><button class="btn sm" data-tk="reply" data-id="${esc(t.id)}" data-s="${esc(t.status)}">Send reply</button><button class="btn sm" data-tk="in_progress" data-id="${esc(t.id)}">In progress</button><button class="btn sm pri" data-tk="resolved" data-id="${esc(t.id)}">Resolved</button></div>`:''}
