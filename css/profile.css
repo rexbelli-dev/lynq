@@ -36,7 +36,7 @@
 .switch input:checked+.slider::before{transform:translateX(18px)}
 h1{font-size:22px;margin:8px 0 4px;color:var(--text);font-weight:700}
 .bio{color:var(--sub);font-size:14px;margin:0 0 10px;white-space:pre-wrap}
-.eduroadmap-box{margin:10px 0 14px;background:rgba(127,127,127,.06);border:1px solid rgba(127,127,127,.15);border-radius:14px;overflow:hidden}
+.eduroadmap-box{margin:10px 0 14px;background:rgba(127,127,127,.08);border:0;border-radius:14px;overflow:hidden}
 .eduroadmap-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)}
 .eduroadmap-header .ell{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eduroadmap-header em{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);margin:0 8px;white-space:nowrap}
