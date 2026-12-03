@@ -58,7 +58,8 @@ body{background:transparent;background-image:none}
 .pl-i svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pl-h b{font-size:15px}.pl-h small{display:block;font-size:11.5px;color:rgba(255,255,255,.55)}
 .pl-h em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--accent,#D6248F);color:#fff;padding:4px 9px;border-radius:99px;white-space:nowrap}
-.pl-b{margin:9px 0 8px;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.72)}
+.pl-p{display:flex;align-items:baseline;gap:8px;margin-top:10px}.pl-p b{font-size:20px;letter-spacing:-.01em}.pl-p span{font-size:12px;color:rgba(255,255,255,.6)}
+.pl-b{margin:6px 0 8px;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.72)}
 .pl-c ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .pl-c li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
 .pl-c li svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

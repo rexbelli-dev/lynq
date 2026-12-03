@@ -38,7 +38,9 @@ h1{font-size:22px;margin:8px 0 4px;color:var(--text);font-weight:700}
 .bio{color:var(--sub);font-size:14px;margin:0 0 10px;white-space:pre-wrap}
 .eduroadmap-box{margin:10px 0 14px;background:rgba(127,127,127,.06);border:1px solid rgba(127,127,127,.15);border-radius:14px;overflow:hidden}
 .eduroadmap-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)}
-.eduroadmap-header svg{width:14px;height:14px;stroke:var(--accent);transition:transform .3s}
+.eduroadmap-header .ell{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eduroadmap-header em{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);margin:0 8px;white-space:nowrap}
+.eduroadmap-header svg{flex:none;width:14px;height:14px;stroke:var(--accent);transition:transform .3s}
 .eduroadmap-box.open .eduroadmap-header svg{transform:rotate(180deg)}
 .eduroadmap-content{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.16,1,.3,1),padding .3s;padding:0 14px}
 .eduroadmap-box.open .eduroadmap-content{max-height:600px;padding:0 14px 14px}
@@ -60,7 +62,7 @@ h1{font-size:22px;margin:8px 0 4px;color:var(--text);font-weight:700}
 .contact-btn:active{transform:scale(.95)}
 .contact-btn svg{width:12px;height:12px;flex:none}
 .work{margin:2px 0}
-.workrow{font-size:14px;color:var(--sub);margin-bottom:2px}
+.workrow{font-size:14px;color:var(--sub);margin-bottom:6px}
 .workrow .dur{font-size:12px}
 .worklocation{font-size:13px;color:var(--sub);margin-bottom:12px}
 .worklistitem{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.15)}
