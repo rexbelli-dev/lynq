@@ -30,6 +30,7 @@ sql/               scripts you paste into Supabase
 | English / Tagalog / Bisaya wording | `js/legal-i18n.js` |
 | Terms and Privacy text | inside `portfolio.html` (search `tplTerms`, `tplPrivacy`) |
 | What happens on tap | `js/card-binding.js` |
+| Plans (what Student / Professional, Business and Premium can use) | numbers live in the database table `plan_limits` (`sql/23-plans.sql`); hiding locked parts is `js/plan.js`; mark a part of the page as plan-only with `data-plan="biz"` (or `custom_theme`, `analytics`); change someone's plan in Admin > Users |
 | Admin app (dashboard, cards, reports, monitoring, team) | `admin.html`, `css/admin.css`, `js/admin-*.js` (one file per page; `admin-money.js` is Monitoring) |
 
 Tip: open `styleguide.html` after any CSS or icon change to see everything at once.
@@ -59,3 +60,15 @@ Tip: open `styleguide.html` after any CSS or icon change to see everything at on
 - Run `sql/4-admin-dashboard.sql` once in the Supabase SQL Editor before using it.
 - Founders see Monitoring (sales, expenses, loans, profit shares) and Team (add or remove admins by Google email).
 - Reports can be archived or deleted. Customers can delete their own notifications.
+
+## Official logo
+- The wordmark files are `assets/lynq-wordmark.webp` / `.png` (black), `-white` and `-pink`. The pink square `assets/lynq-logo.webp` is only for app icons and the LYNQ team theme.
+- Wherever the logo appears as lettering (loading screen, card animation, "LYNQ" button, admin menu, landing page), use `<i class="wm"></i>`. It takes the text color of its parent, so it works on light and dark backgrounds. Change its size with `height` or `width`.
+
+
+## Card inventory (admin > Inventory)
+Run `sql/6-card-inventory.sql` once. Every card link is either **unused** (not on a physical card yet) or **made** (written to a card).
+Generate cards creates unused links. Download the CSV from Inventory, write the chips, then press "Yes, mark as made" so the same link is never written twice.
+
+## Signed-in flag for the landing page
+The app sets a small cookie `lynq_in=1` on `.lynq.ph` while someone is signed in (no login data inside). The landing page reads it to show "Go to your profile" instead of "Sign in".
