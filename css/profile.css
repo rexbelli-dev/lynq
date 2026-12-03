@@ -14,11 +14,7 @@
 .avatar-left-group{display:flex;align-items:flex-end;gap:8px}
 .avatar{width:96px;height:96px;border-radius:50%;overflow:hidden;border:4px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:32px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.12)}
 .avatar img{width:100%;height:100%;object-fit:cover}
-/* no gallery photos: centered profile */
-.card.solo .avatar-row{justify-content:center}
-.card.solo .avatar-left-group{flex-direction:column;align-items:center;gap:10px}
-.card.solo .mini-row{margin-bottom:0}
-.card.solo h1,.card.solo .work,.card.solo .worklocation,.card.solo .bio{text-align:center}
+/* profile photo sits on the left for everyone (visitors see the same layout) */
 .gallery-btn{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.2);background:var(--card-bg);backdrop-filter:blur(10px);color:var(--text);cursor:pointer}
 .gallery-btn svg{width:13px;height:13px;flex:none;stroke:var(--accent)}
 .tap-pill{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card-bg);backdrop-filter:blur(10px);color:var(--text)}
