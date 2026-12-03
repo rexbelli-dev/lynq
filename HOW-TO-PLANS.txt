@@ -43,3 +43,11 @@ REFUNDS AND DELETING (sql/26-plan-refunds.sql, run it after 25)
  * Send the money back by GCash, type the refund reference, press "Mark refund sent". The customer gets a message with it.
  * A request with a refund still owed cannot be archived and its screenshot cannot be deleted.
  * Only a CEO sees "Delete request (CEO)" on finished requests. It removes the record and screenshot for good and is written to the activity log.
+
+
+== UPDATE 27: deleting works now, and plan messages are locked and tiny ==
+Run sql/27-plan-messages.sql once in the Supabase SQL Editor (after 25 and 26).
+- Deleting a screenshot or a request now works. Supabase does not allow deleting files with SQL, so the admin page removes the picture through the Storage API and the database then confirms it.
+- Plan messages in the customer's bell (received, approved, refunded...) are locked: no Delete button, and "Clear all" keeps them. Wording is very short.
+- New screenshots are saved smaller (about 1000px, JPEG .6), roughly 60-150 KB each.
+- Reports with a picture could not be deleted for the same reason. Fixed in the same file.
