@@ -49,6 +49,7 @@
     <button id="infoBtn" aria-label="Help guide"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="info"></svg></button>
     <button id="bellBtn" class="hidden" aria-label="Notifications"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="bell"></svg><i id="bellDot" class="hidden">0</i></button>
   </div>
+  <button id="planPill" class="planpill hidden" type="button"></button>
   <div class="cover-tools rt">
     <button id="menuBtn" class="hidden" aria-label="Menu"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="menu"></svg></button>
   </div>
@@ -151,7 +152,9 @@
 <div class="seg" data-for="iconStyleSel"><button data-v="brand">Brand colors</button><button data-v="match">Match theme</button></div>
 <select id="iconStyleSel" class="hidden"><option value="brand">Brand</option><option value="match">Match</option></select>
 <div class="grp"><div class="li"><label for="showTapsSw" style="flex:1">Show taps counter</label><label class="switch"><input type="checkbox" id="showTapsSw"><span class="slider"></span></label></div></div>
-<div class="note">When off, the taps pill is hidden and Gallery shows its full label. Taps are still counted.</div></div></details>
+<div class="note">When off, the taps pill is hidden and Gallery shows its full label. Taps are still counted.</div>
+<div class="grp" data-plan="badge"><div class="li"><label for="showPlanSw" style="flex:1">Show my plan badge</label><label class="switch"><input type="checkbox" id="showPlanSw"><span class="slider"></span></label></div></div>
+<div class="note" data-plan="badge">Visitors see a small badge beside the menu button. Tapping it explains what it means.</div></div></details>
 <details class="sec"><summary><span class="ic" style="background:#34c759"><svg viewBox="0 0 24 24" data-icon="user"></svg></span>About you<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-icon="chevron-down"></svg></summary><div class="sec-body"><div class="note" style="margin:0">Tap your name or bio at the top of the page to edit them directly.</div><div class="grp"><div class="li"><label>Location</label><input type="text" id="workCityCountry" placeholder="City, Country" ></div><div class="li"><label>Languages</label><input type="text" id="languagesInput" placeholder="English, Tagalog" ></div><div class="li"><label>Hobbies</label><input type="text" id="hobbiesInput" placeholder="Gaming, Reading" ></div></div></div></details>
 <details class="sec"><summary><span class="ic" style="background:#30b0c7"><svg viewBox="0 0 24 24" data-icon="phone"></svg></span>Contact & payment<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-icon="chevron-down"></svg></summary><div class="sec-body"><div class="grp"><div class="li"><label>Phone</label><input type="text" id="phoneInput" placeholder="+639123456789" inputmode="tel"></div><div class="li"><label>Email</label><input type="text" id="emailInput" placeholder="name@example.com" inputmode="email"></div><div class="li"><label>QR name</label><input type="text" id="qrNameInput" placeholder="GCash / Maya" ></div><div class="li"><label>QR image</label><label class="pb">Upload<input type="file" id="qrFile" accept="image/*" hidden></label></div></div></div></details>
 <details class="sec"><summary><span class="ic" style="background:#af52de"><svg viewBox="0 0 24 24" data-icon="graduation"></svg></span>Education<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-icon="chevron-down"></svg></summary><div class="sec-body"><div id="educationList"></div><div class="grp"><div class="li"><label>Level</label><select id="eduLevelInput"><option>Elementary</option><option>Junior High</option><option>Senior High</option><option>College</option><option>Masteral</option><option>Doctoral</option></select></div><div class="li"><label>School</label><input type="text" id="eduSchoolInput" placeholder="School or university" ></div><div class="li"><label>Year</label><input type="text" id="eduYearInput" placeholder="2022 - 2026" ></div><div class="li"><label>Program</label><input type="text" id="eduProgramInput" placeholder="BS Criminology / STEM" ></div><div class="li"><label>Awards</label><input type="text" id="eduAchieveInput" placeholder="Comma separated" ></div></div><button class="btn" id="addEduBtn">Add education</button></div></details>
@@ -191,6 +194,7 @@
   <div id="tourCard" class="mid"><div class="tc-step" id="tcStep"></div><h3 id="tcTitle"></h3><p id="tcText"></p>
     <div class="tc-row"><button class="ghost" id="tcSkip">Skip</button><span style="flex:1"></span><button class="gbtn" id="tcBack">Back</button><button class="gbtn primary" id="tcNext">Next</button></div></div></div>
 
+<div class="dlg" id="plsOv" aria-hidden="true"><div class="dlg-box pls-box" id="plsBox"><div id="plsBody"></div></div></div>
 <div class="dlg" id="dlg"><div class="dlg-box">
   <div class="dlg-ic" id="dlgIc"></div>
   <h3 id="dlgTitle"></h3><p id="dlgText"></p>

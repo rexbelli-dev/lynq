@@ -30,7 +30,7 @@ sql/               scripts you paste into Supabase
 | English / Tagalog / Bisaya wording | `js/legal-i18n.js` |
 | Terms and Privacy text | inside `portfolio.html` (search `tplTerms`, `tplPrivacy`) |
 | What happens on tap | `js/card-binding.js` |
-| Plans (what Student / Professional, Business and Premium can use) | numbers live in the database table `plan_limits` (`sql/23-plans.sql`); hiding locked parts is `js/plan.js`; mark a part of the page as plan-only with `data-plan="biz"` (or `custom_theme`, `analytics`); change someone's plan in Admin > Users |
+| Plans (what Basic, Business and Premium can use; plan pill and plan sheet are in js/plan.js) | numbers live in the database table `plan_limits` (`sql/23-plans.sql`); hiding locked parts is `js/plan.js`; mark a part of the page as plan-only with `data-plan="biz"` (or `custom_theme`, `analytics`); change someone's plan in Admin > Users |
 | Admin app (dashboard, cards, reports, monitoring, team) | `admin.html`, `css/admin.css`, `js/admin-*.js` (one file per page; `admin-money.js` is Monitoring) |
 
 Tip: open `styleguide.html` after any CSS or icon change to see everything at once.
