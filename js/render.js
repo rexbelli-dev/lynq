@@ -10,6 +10,16 @@ function paintBadge(){
   if(bb.getAttribute('src')!==bf.src)bb.src=bf.src;
   if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
 }
+/* a long name shrinks until it fits on one line (never wraps onto two) */
+function fitName(){
+  const h=$('nameEl');if(!h)return;h.style.fontSize='';
+  if(!h.clientWidth)return;
+  let fs=parseFloat(getComputedStyle(h).fontSize)||27;
+  while(h.scrollWidth>h.clientWidth+1&&fs>14){fs-=1;h.style.fontSize=fs+'px'}
+}
+addEventListener('resize',fitName);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitName);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nameEl')fitName()});
 function render(){
   const t=getTheme(),R=document.documentElement.style;
   R.setProperty('--bg',t.bg);R.setProperty('--card-bg',t.card.replace(/rgba\(([^)]*),\s*[\d.]+\)/,'rgba($1,.97)'));R.setProperty('--text',t.text);R.setProperty('--sub',t.sub);
@@ -31,7 +41,7 @@ function render(){
   const ai=$('avatarImg');
   if(state.avatar){ai.src=state.avatar;ai.style.display='block';$('avatarInitials').textContent=''}
   else{ai.style.display='none';$('avatarInitials').textContent=initials()}
-  $('nameEl').textContent=state.name;$('bioEl').textContent=state.bio;$('nameEl').dataset.v=curVerified;$('nameEl').title=curVerified?'Verified LYNQ '+curVerified:'';
+  $('nameEl').textContent=state.name;fitName();if(typeof drawPlanPill==='function')drawPlanPill();$('showPlanSw').checked=state.showPlan!==false;$('bioEl').textContent=state.bio;$('nameEl').dataset.v=curVerified;$('nameEl').title=curVerified?'Verified LYNQ '+curVerified:'';
   $('tapPill').classList.toggle('hidden',state.showTaps===false);$('mainCardEl').classList.toggle('no-taps',state.showTaps===false);$('showTapsSw').checked=state.showTaps!==false;
   $('tapText').innerHTML=`${tapCount}<span class="tl"> tap${tapCount===1?'':'s'}</span>`;
 

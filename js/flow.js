@@ -124,7 +124,7 @@ function wiz(i,dir=1){
     persist();wiz(i+1)};
   if(k==='theme'){
     const staff=isStaff;
-    const list=THEME_SW.concat(staff?[['lynq-team','LYNQ','linear-gradient(135deg,#09090C 50%,#D6248F 50%)']]:[]);
+    const list=THEME_SW.filter(s=>s[0]!=='custom'||planOk('custom_theme')).concat(staff?[['lynq-team','LYNQ','linear-gradient(135deg,#09090C 50%,#D6248F 50%)']]:[]);
     const mark=()=>{
       document.querySelectorAll('#wThemes .wsw').forEach(e=>e.classList.toggle('on',e.dataset.k===(state.themeKey||'clean-light')));
       $('wCustom').classList.toggle('hidden',state.themeKey!=='custom');
@@ -147,6 +147,6 @@ function wiz(i,dir=1){
 async function wizDone(){
   await persist();
   flowShow(`<div class="bigcheck"><svg viewBox="0 0 52 52"><circle class="cc" cx="26" cy="26" r="24"/><path class="ck" d="M15 27l8 8 14-16"/></svg></div><h2>You're all set</h2><p>Your profile is live. You can change anything later with the Edit button.</p><a class="gbtn" href="${COMMUNITY_URL}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:10px">Join the LYNQ community</a><button class="gbtn primary" id="wView" style="margin-top:4px">View my profile</button>`);
-  $('wView').onclick=()=>{flowClose();render();scrollTo(0,0)};
+  $('wView').onclick=()=>{flowClose();render();scrollTo(0,0);if(typeof planWelcome==='function')planWelcome()};
 }
 

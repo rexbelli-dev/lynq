@@ -166,6 +166,7 @@ async function init(){
   $('opRange').addEventListener('input',e=>{state.coverOpacity=e.target.value/100;render()});
   document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{const sel=$(b.parentElement.dataset.for);sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'))}));
   $('showTapsSw').addEventListener('change',e=>{state.showTaps=e.target.checked;render()});
+  $('showPlanSw').addEventListener('change',e=>{state.showPlan=e.target.checked;render()});
   $('layoutStyleSel').addEventListener('change',e=>{state.layoutStyle=e.target.value;render()});
   $('iconStyleSel').addEventListener('change',e=>{state.iconStyle=e.target.value;render()});
   [['workCityCountry','workCityCountry'],['languagesInput','languages'],['hobbiesInput','hobbies'],['phoneInput','phone'],['emailInput','email'],['qrNameInput','qrName']].forEach(([id,k])=>$(id).addEventListener('input',e=>{state[k]=e.target.value;render()}));

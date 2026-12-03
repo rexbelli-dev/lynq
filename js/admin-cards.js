@@ -98,10 +98,10 @@ LOADERS.users=async()=>{const p=$('p-users');if(!p.dataset.ready){p.dataset.read
 function drawUsers(){
   const f=$('uq').value.trim().toLowerCase();
   const L=USERS.filter(u=>!f||[u.email,u.name,u.handle,u.ref_code].join(' ').toLowerCase().includes(f));
-  $('users').innerHTML=L.length?L.map(u=>`<div class="card" style="margin:0"><div class="row sp" style="flex-wrap:nowrap"><div style="min-width:0">${u.first_card?`<a href="${BASE}?card=${encodeURIComponent(u.first_card)}&nt=1" target="_blank" rel="noopener"><b>${esc(u.name||u.email)}</b></a>`:`<b>${esc(u.name||u.email)}</b>`}<div class="mut sm" style="overflow-wrap:anywhere">${esc(u.email)}${u.handle?' · @'+esc(u.handle):''}${u.ref_code?' · ref '+esc(u.ref_code):''} · ${u.cards} card${u.cards==1?'':'s'}</div></div>
-  <div class="row" style="flex-wrap:nowrap;gap:6px">${planPick(u)}<select data-u="${esc(u.user_id)}" aria-label="Verified badge for ${esc(u.name||u.email)}" style="width:auto"><option value="">No badge</option>${['staff','student','company'].map(k=>`<option value="${k}"${u.verified===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)} ✓</option>`).join('')}</select></div></div></div>`).join(''):'<div class="empty">No users.</div>';
+  $('users').innerHTML=L.length?L.map(u=>`<div class="card" style="margin:0"><div class="row sp" style="flex-wrap:wrap;gap:10px"><div style="min-width:0;flex:1 1 200px">${u.first_card?`<a href="${BASE}?card=${encodeURIComponent(u.first_card)}&nt=1" target="_blank" rel="noopener"><b>${esc(u.name||u.email)}</b></a>`:`<b>${esc(u.name||u.email)}</b>`}<div class="mut sm" style="overflow-wrap:anywhere">${esc(u.email)}${u.handle?' · @'+esc(u.handle):''}${u.ref_code?' · ref '+esc(u.ref_code):''} · ${u.cards} card${u.cards==1?'':'s'}</div></div>
+  <div class="row" style="flex:0 0 auto;gap:6px">${planPick(u)}<select data-u="${esc(u.user_id)}" aria-label="Verified badge for ${esc(u.name||u.email)}" style="width:auto"><option value="">No badge</option>${['staff','student','company'].map(k=>`<option value="${k}"${u.verified===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)} ✓</option>`).join('')}</select></div></div></div>`).join(''):'<div class="empty">No users.</div>';
 }
-const PLANS=[['student_pro','Student / Professional'],['business','Business'],['premium','Premium']];
+const PLANS=[['student_pro','Basic'],['business','Business'],['premium','Premium']];
 function planPick(u){
   const cur=u.plan||'student_pro',name=(PLANS.find(p=>p[0]===cur)||[0,cur])[1];
   return isFounder()?`<select data-p="${esc(u.user_id)}" aria-label="Plan for ${esc(u.name||u.email)}" style="width:auto">${PLANS.map(p=>`<option value="${p[0]}"${cur===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select>`:`<span class="mut sm">${esc(name)}</span>`;
