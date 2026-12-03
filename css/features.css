@@ -66,3 +66,30 @@ body{background:transparent;background-image:none}
 .pl-c li.on svg{stroke:#4ade80}.pl-c li.off{color:rgba(255,255,255,.5)}.pl-c li.off svg{stroke:rgba(255,255,255,.45)}
 .pl-u{margin-top:9px;font-size:11.5px;color:rgba(255,255,255,.55)}
 .pls-box .gbtn{width:100%}
+
+/* ---------- upgrade a plan from inside the app ---------- */
+.pl-up{margin-top:10px;width:100%}
+.up-note{margin:2px 2px 0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.55);text-align:center}
+.up-pay{display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px;background:rgba(255,255,255,.05)}
+.up-pay img{width:96px;height:96px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
+.up-pay div{display:grid;gap:3px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.up-pay span{color:rgba(255,255,255,.66);font-size:12.5px}
+.up-steps{margin:2px 0;padding-left:20px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.8)}
+.up-file{display:block;text-align:center;padding:12px;border:1.5px dashed rgba(255,255,255,.3);border-radius:14px;font-size:14px;cursor:pointer;color:#fff}
+.up-file:hover{border-color:var(--accent,#D6248F)}
+.up-prev{max-height:170px;max-width:100%;object-fit:contain;border-radius:12px;align-self:center;background:#fff}
+.up-note-in{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:10px;font:inherit;font-size:13px;resize:none}
+.up-agree{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.78);cursor:pointer}
+.up-agree input{margin-top:2px;flex:none}
+.up-err{min-height:16px;margin:0;font-size:12.5px;color:#ff8a8a;text-align:center}
+/* the ticket in the bell panel */
+.prq-wrap{margin-bottom:12px}
+.prq-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub);margin-bottom:6px}
+.prq{border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:rgba(127,127,127,.07)}
+.prq-h{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--text)}
+.prq-s{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(127,127,127,.2);color:var(--text)}
+.prq-s.s-pending{background:#f5b94233;color:#c98700}.prq-s.s-approved{background:#2fb86a33;color:#1f9a55}.prq-s.s-rejected{background:#e5484d33;color:#d13438}
+.prq-t{font-size:14px;color:var(--text);margin-top:4px}
+.prq-m{font-size:13px;margin-top:3px;color:var(--sub);overflow-wrap:anywhere}
+.prq-d{font-size:11px;margin-top:4px;color:var(--sub)}
+.prq-x{margin-top:8px;width:100%}
