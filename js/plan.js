@@ -53,6 +53,10 @@ function drawPlanPill(){
   b.setAttribute('aria-label',icon?PLAN_NAME[key]+' profile. Tap to learn what this means':'Your plan: '+PLAN_NAME[key]+'. Tap to see what is included');
 }
 
+function plDots(){
+  const r=$('plRail');if(!r)return;let best=0,d=1e9;[...r.children].forEach((c,i)=>{const x=Math.abs(c.offsetLeft+c.offsetWidth/2-(r.scrollLeft+r.clientWidth/2));if(x<d){d=x;best=i}});
+  [...$('plDots').children].forEach((e,i)=>e.classList.toggle('on',i===best));
+}
 function openPlanSheet(o){
   o=o||{};if(!PLAN)return;
   const cur=PLAN.plan,ci=PLAN_ORDER.indexOf(cur);
@@ -60,16 +64,23 @@ function openPlanSheet(o){
     ?`<div class="pl-ic">${planSvg(PLAN_ICON[cur])}</div><h3>Welcome to LYNQ!</h3><p class="pl-lead">Your profile is live. You are on the <b>${PLAN_NAME[cur]}</b> plan. Here is what each plan includes.</p>`
     :`<div class="pl-ic">${planSvg(PLAN_ICON[cur])}</div><h3>Your plan: ${PLAN_NAME[cur]}</h3><p class="pl-lead">Here is what each plan includes and what it unlocks.</p>`;
   const cards=PLAN_ORDER.map((k,i)=>{
-    const I=PLAN_INFO[k],on=i<=ci;
-    return `<div class="pl-c${k===cur?' cur':''}"><div class="pl-h"><span class="pl-i">${planSvg(PLAN_ICON[k])}</span><div><b>${PLAN_NAME[k]}</b><small>${esc(I.tag)}</small></div>${k===cur?'<em>Your plan</em>':''}</div>`
-      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p><ul>${I.adds.map(f=>`<li class="${on?'on':'off'}">${planSvg(on?'check':'lock')}<span>${esc(f)}</span></li>`).join('')}</ul>${on?'':`<div class="pl-u">Unlocks with ${PLAN_NAME[k]}</div>`+(pendingPlanReq()?'':`<button class="gbtn primary pl-up" data-up="${k}" type="button">Upgrade for ${planPeso(PLAN_PRICE[k]-PLAN_PRICE[cur])} more</button>`)}</div>`;
+    const I=PLAN_INFO[k],on=i<=ci,diff=PLAN_PRICE[k]-PLAN_PRICE[cur];
+    return `<article class="pl-c t-${k}${k===cur?' cur':''}" data-k="${k}"><div class="pl-top"><span class="pl-i">${planSvg(PLAN_ICON[k])}</span>${k===cur?'<em>You are here</em>':on?'<em class="dim">Included</em>':''}</div>`
+      +`<h4>${PLAN_NAME[k]}</h4><p class="pl-tag">${esc(I.tag)}</p>`
+      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p>`
+      +`<ul>${I.adds.map(f=>`<li class="${on?'on':'off'}"><i>${planSvg(on?'check':'lock')}</i><span>${esc(f)}</span></li>`).join('')}</ul>`
+      +(on?'':(pendingPlanReq()?`<div class="pl-u">Request in progress</div>`:`<button class="gbtn primary pl-up" data-up="${k}" type="button">Upgrade for ${planPeso(diff)} more</button>`))+`</article>`;
   }).join('');
+  const dots=PLAN_ORDER.map((k,i)=>`<i class="${i===ci?'on':''}"></i>`).join('');
   const pr=pendingPlanReq();
   const foot=(pr?`<p class="up-note"><b>${esc(pr.ticket_no)}</b> is being checked. See it under the bell icon.</p>`:'')
     +`<p class="up-note">Your plan belongs to your Google account for good. Plans cannot be downgraded or refunded. A Business or Premium card upgrades your account automatically when you claim it.</p>`
     +`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
-  $('plsBody').innerHTML=head+cards+`<div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
-  $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
+  $('plsBody').innerHTML=head+`<div class="pl-rail" id="plRail">${cards}</div><div class="pl-dots" id="plDots">${dots}</div><div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
+  $('plsBox').scrollTop=0;
+  const rail=$('plRail'),tgt=rail.children[Math.min(ci+(o.welcome?0:1),PLAN_ORDER.length-1)];
+  $('plsOv').classList.add('open');requestAnimationFrame(()=>{rail.scrollLeft=tgt.offsetLeft-(rail.clientWidth-tgt.offsetWidth)/2;plDots()});
+  rail.addEventListener('scroll',plDots,{passive:true});$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
 }
 /* what a visitor sees when they tap a Business / Premium badge */
 function openVisitorPlan(k){
@@ -111,6 +122,7 @@ $('plsOv').addEventListener('change',e=>{if(e.target.id==='upFile')pickProof(e.t
 $('plsOv').addEventListener('click',e=>{
   if(e.target===$('plsOv')||e.target.closest('[data-pls-close]'))closePlanSheet();
   else if(e.target.closest('[data-up]'))openUpgrade(e.target.closest('[data-up]').dataset.up);
+  else if(e.target.closest('#upQrBtn'))openQrZoom();
   else if(e.target.closest('#upBack'))openPlanSheet({});
   else if(e.target.closest('#upSend'))submitUpgrade();
   else if(e.target.closest('#upSeeReq')){closePlanSheet();openNotifs()}
@@ -161,8 +173,10 @@ async function openUpgrade(k){
   const who=[upGc.gcash_name?'Account name: '+upGc.gcash_name:'',upGc.gcash_number?'Number: '+upGc.gcash_number:''].filter(Boolean).join(' | ');
   $('plsBody').innerHTML=`<div class="pl-ic">${planSvg(PLAN_ICON[k])}</div><h3>Upgrade to ${PLAN_NAME[k]}</h3>`
     +`<p class="pl-lead">You only pay the difference: <b>${planPeso(diff)}</b> (${PLAN_NAME[k]} ${planPeso(PLAN_PRICE[k])} minus your ${PLAN_NAME[cur]} ${planPeso(PLAN_PRICE[cur])}).</p>`
-    +`<div class="up-pay"><img id="upQr" src="${esc(typeof GCASH_QR_URL!=='undefined'?GCASH_QR_URL:'')}" alt="GCash QR code" onerror="this.style.display='none'"><div><b>Pay with GCash</b><span>${esc(who||'Scan the QR code')}</span></div></div>`
-    +`<ol class="up-steps"><li>Send exactly <b>${planPeso(diff)}</b> by GCash.</li><li>Take a screenshot of the receipt.</li><li>Upload it here and send your request.</li></ol>`
+    +`<ol class="up-steps2"><li class="on"><b>1</b>Pay</li><li><b>2</b>Upload</li><li><b>3</b>Send</li></ol>`
+    +`<div class="up-pay"><button type="button" class="up-qr" id="upQrBtn" aria-label="Enlarge the GCash QR code"><img id="upQr" src="${esc(typeof GCASH_QR_URL!=='undefined'?GCASH_QR_URL:'')}" alt="GCash QR code" onerror="this.parentNode.classList.add('bad')"><span>Tap to enlarge</span></button><div><b>Pay ${planPeso(diff)} with GCash</b><span>${esc(who||'Scan the QR code')}</span><span class="up-tip">Tip: tap the QR, save it, then pick it from your photos inside GCash (Pay QR &rarr; Upload).</span></div></div>`
+    +`<div class="up-contact"><b>Questions about your payment?</b><div class="up-links"><a href="${esc(typeof CONTACT_IG!=='undefined'?CONTACT_IG:'#')}" target="_blank" rel="noopener noreferrer">Instagram @lynq.ph</a><a href="mailto:${esc(typeof CONTACT_EMAIL!=='undefined'?CONTACT_EMAIL:'')}">${esc(typeof CONTACT_EMAIL!=='undefined'?CONTACT_EMAIL:'')}</a></div>`
+    +`<p>These are LYNQ's only official contacts. We never ask for your password or a one-time code, and we only accept payment through the GCash account shown here. Only LYNQ's founders can see your screenshot, and it is used only to confirm this payment.</p></div>`
     +`<label class="up-file" for="upFile"><span id="upFileTxt">Upload payment screenshot</span></label><input type="file" id="upFile" accept="image/*" hidden><img id="upPrev" class="up-prev" alt="" hidden>`
     +`<textarea id="upNote" class="up-note-in" maxlength="300" rows="2" placeholder="Note for our team (optional)"></textarea>`
     +`<label class="up-agree"><input type="checkbox" id="upAgree"><span>I understand plans cannot be downgraded or refunded, and my plan stays with my Google account.</span></label>`
@@ -213,3 +227,23 @@ document.addEventListener('click',async e=>{
   if(error)return;
   await loadPlanReqs();await loadNotifs();drawNotifs();
 });
+
+/* tap the GCash QR to see it full size and save it (so it can be uploaded from the photo library inside GCash) */
+function openQrZoom(){
+  const src=($('upQr')||{}).src;if(!src)return;
+  const o=document.createElement('div');o.className='qrz';o.setAttribute('role','dialog');o.setAttribute('aria-label','GCash QR code');
+  o.innerHTML=`<div class="qrz-in"><img src="${esc(src)}" alt="GCash QR code"><p>Save this picture, then upload it from your photos in GCash. You can also take a screenshot.</p><div class="qrz-b"><button class="gbtn primary" id="qrzSave" type="button">Save QR</button><button class="gbtn" id="qrzX" type="button">Close</button></div></div>`;
+  document.body.appendChild(o);
+  const close=()=>o.remove();
+  o.addEventListener('click',async e=>{
+    if(e.target===o||e.target.id==='qrzX'){close();return}
+    if(e.target.id==='qrzSave'){
+      try{
+        const blob=await (await fetch(src,{mode:'cors'})).blob();
+        const f=new File([blob],'LYNQ-GCash-QR.png',{type:blob.type||'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'LYNQ GCash QR'});return}
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='LYNQ-GCash-QR.png';document.body.appendChild(a);a.click();a.remove();
+      }catch(_e){window.open(src,'_blank','noopener')}   /* last resort: open the picture so it can be pressed and held to save */
+    }
+  });
+}
