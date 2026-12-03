@@ -36,7 +36,9 @@ LOADERS.stock=async()=>{const p=$('p-stock');
   }
   const{data,error}=await sb.rpc('admin_stock',{p_stock:STK.tab,p_search:$('stkQ').value.trim(),p_limit:2000});
   if(error||!data){$('stkList').innerHTML='<div class="empty">Could not load. Run sql/6-card-inventory.sql and sql/7-card-inventory-v2.sql in the Supabase SQL Editor first.</div>';return}
-  STK.rows=data.rows||[];STK.counts=data.counts||STK.counts;drawStk();
+  STK.rows=data.rows||[];STK.counts=data.counts||STK.counts;STK.plans={};
+  if(isFounder()&&STK.rows.length){const pr=await sb.rpc('admin_card_plans',{p_uids:STK.rows.map(r=>r.uid)});if(pr.data)STK.plans=pr.data}
+  drawStk();
 };
 function drawStk(){
   const c=STK.counts,L=STK.rows,t=STK.tab,u=t==='link',n=STK.sel.size,opened=L.filter(r=>r.first_seen_at).length;
@@ -46,15 +48,18 @@ function drawStk(){
     `<button class="btn" data-k="all">${n===L.length?'Clear selection':'Select all ('+num(L.length)+')'}</button>
      ${opened?`<button class="btn" data-k="opened">Select opened links (${num(opened)})</button>`:''}
      <button class="btn pri" data-k="csv">${ic('download')}Download CSV ${n?'('+num(n)+' selected)':'(all '+num(L.length)+' shown)'}</button>
+     ${isFounder()?`<button class="btn" data-k="plan"${n?'':' disabled'}>Set plan on ${n?num(n):''} selected</button>`:''}
      <button class="btn" data-k="made"${n?'':' disabled'}>Mark ${n?num(n):''} as made</button>`:
     `<button class="btn" data-k="all">${n===L.length?'Clear selection':'Select all'}</button>
+     ${isFounder()?`<button class="btn" data-k="plan"${n?'':' disabled'}>Set plan on ${n?num(n):''} selected</button>`:''}
      <button class="btn" data-k="back"${n?'':' disabled'}>Move ${n?num(n):''} back to unused</button>`);
   const note=u?'These links exist in the system but are not marked as written to a card. "Opened" means someone opened the link (usually you, testing a chip). Write the links to chips, then mark them as made so they are never used twice.':t==='made'?'These links are already on physical cards and waiting for a customer. Do not write them to another card. When a customer claims one, it moves to Claimed cards (sold) by itself.':'These cards were claimed by customers. They moved here automatically.';
   $('stkList').innerHTML=L.length?`<div class="card"><div class="mut sm" style="margin-bottom:8px">${note}${L.length>=2000?' Showing the first 2,000.':''}</div>
     <div class="rows">${L.map(r=>{
-      const chips=t==='sold'?`<span class="chip g">Claimed</span> <span class="chip p">Linked</span>${r.disabled?' <span class="chip r">Blocked</span>':''}`
-        :u?`<span class="chip y">Unused</span>${r.first_seen_at?` <span class="chip p" title="First opened ${esc(dstr((r.first_seen_at||'').slice(0,10)))}">Opened</span>`:''}`
-        :`<span class="chip">In stock</span>${r.disabled?' <span class="chip r">Blocked</span>':''}`;
+      const chips=t==='sold'?`<span class="chip g">Claimed</span> <span class="chip p">Linked</span>${r.disabled?' <span class="chip r">Blocked</span>':''}${pc}`
+        :u?`${pc}<span class="chip y">Unused</span>${r.first_seen_at?` <span class="chip p" title="First opened ${esc(dstr((r.first_seen_at||'').slice(0,10)))}">Opened</span>`:''}`
+        :`<span class="chip">In stock</span>${pc}${r.disabled?' <span class="chip r">Blocked</span>':''}`;
+      const pc=STK.plans&&STK.plans[r.uid]?` <span class="chip p" title="The buyer's account gets this plan when the card is claimed">${esc((PLANS.find(x=>x[0]===STK.plans[r.uid])||[0,STK.plans[r.uid]])[1])} card</span>`:'';
       const sub=t==='sold'?esc(r.owner_email||''):dstr((r.created_at||'').slice(0,10));
       return t==='sold'
         ?`<div class="rr" style="grid-template-columns:1fr auto auto"><div style="min-width:0"><code>${esc(r.uid)}</code> <span class="mut sm" style="overflow-wrap:anywhere">${sub}</span></div><span>${chips}</span><a class="btn sm" target="_blank" rel="noopener" href="${BASE}?card=${encodeURIComponent(r.uid)}&nt=1">Open</a></div>`
@@ -66,6 +71,15 @@ async function stkClick(e){
   if(k==='all'){STK.sel.size===L.length?STK.sel.clear():L.forEach(r=>STK.sel.add(r.uid));drawStk();return}
   if(k==='opened'){L.filter(r=>r.first_seen_at).forEach(r=>STK.sel.add(r.uid));drawStk();return}
   const ids=STK.sel.size?[...STK.sel]:L.map(r=>r.uid);
+  if(k==='plan'){
+    if(!STK.sel.size)return;
+    const o=modal(`<h2>Set the plan on ${num(ids.length)} card${ids.length>1?'s':''}</h2><p class="mut">When the buyer claims one of these cards, their Google account moves up to this plan for good. Cards that are already claimed are skipped.</p>
+      <select id="cpPlan" style="width:100%">${PLANS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><div class="acts"><button class="btn" data-x="0">Cancel</button><button class="btn pri" data-x="1">Set plan</button></div>`);
+    o.addEventListener('click',async ev=>{const x=ev.target.closest('[data-x]');if(!x)return;
+      if(x.dataset.x==='1'){const pl=$('cpPlan').value;const r=await rpc('admin_set_card_plan',{p_uids:ids,p_plan:pl},null);o.remove();
+        if(!r.error){toast(num(r.data.updated)+' card'+(r.data.updated===1?'':'s')+' set'+(r.data.skipped?' · '+num(r.data.skipped)+' skipped (already claimed)':''));STK.sel.clear();LOADERS.stock()}}else o.remove()});
+    return;
+  }
   if(k==='csv'){
     if(!ids.length)return;
     const csv=['serial,url'].concat(ids.map(s=>s+','+BASE+'?card='+s)).join('\n');

@@ -9,7 +9,7 @@ async function loadDash(){
   const[st,ins,fin,bk]=await Promise.all([sb.rpc('admin_stats'),sb.rpc('admin_insights',{p_days:DASH_DAYS}),isFounder()?sb.rpc('fin_list'):Promise.resolve({}),isFounder()?sb.rpc('admin_backup_last'):Promise.resolve({})]);
   const s=st.data,i=ins.data;
   if(!s){p.innerHTML=pageHead('Dashboard','')+'<div class="empty">Could not load. Check your connection and the SQL step.</div>';return}
-  p.dataset.ready=1;OPENREP=(i&&i.open_reports)||0;buildNav();if(typeof refreshOrdBadge==='function')refreshOrdBadge();if(typeof refreshRevBadge==='function')refreshRevBadge();
+  p.dataset.ready=1;OPENREP=(i&&i.open_reports)||0;buildNav();if(typeof refreshOrdBadge==='function')refreshOrdBadge();if(typeof refreshRevBadge==='function')refreshRevBadge();if(typeof refreshPlanBadge==='function')refreshPlanBadge();
   const claimedPct=s.cards?Math.round(100*s.claimed/s.cards):0;
   const lastAt=bk&&bk.data&&bk.data.at?new Date(bk.data.at).getTime():0,days=lastAt?Math.floor((Date.now()-lastAt)/864e5):null,warn=days===null||days>=14,bkMissing=!!(bk&&bk.error);
   let money='';

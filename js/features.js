@@ -48,14 +48,14 @@ let notifs=[],anns=[],notifLoaded=false,rpFile=null;
 const annKey=()=>'lynq_ann_'+(curSession?curSession.user.id:'x');
 const annState=()=>{const o=lsGet(annKey())||{};return{seen:o.seen||[],hidden:o.hidden||[]}};
 const annSave=o=>lsSet(annKey(),{seen:o.seen.slice(-200),hidden:o.hidden.slice(-200)});
-const annPic=p=>p?supabaseClient.storage.from('announcements').getPublicUrl(p).data.publicUrl:'';
+const annPic=p=>p?adminClient.storage.from('announcements').getPublicUrl(p).data.publicUrl:'';
 const unreadCount=()=>{const st=annState();return notifs.filter(x=>!x.read).length+anns.filter(a=>!st.seen.includes(a.id)).length};
 function setDot(){const n=unreadCount();$('bellDot').textContent=n>9?'9+':n;$('bellDot').classList.toggle('hidden',!n)}
 async function loadNotifs(){
   if(!curSession||!hasAccount)return;
   const[r1,r2]=await Promise.all([
     supabaseClient.from('notifications').select('*').eq('user_id',curSession.user.id).order('created_at',{ascending:false}).limit(30),
-    supabaseClient.rpc('get_announcements').then(r=>r,()=>({data:null}))]);
+    adminClient.rpc('get_announcements').then(r=>r,()=>({data:null}))]);
   notifs=r1.data||[];
   const hid=annState().hidden;anns=(Array.isArray(r2&&r2.data)?r2.data:[]).filter(a=>!hid.includes(a.id));
   setDot();
@@ -69,6 +69,7 @@ function drawNotifs(){
       return`<div class="note-item ann" style="${fresh?'background:rgba(127,127,127,.1);border-radius:10px;padding:10px 8px':''}"><span class="del-note" onclick="hideAnn('${esc(a.id)}')" role="button" aria-label="Remove announcement">Delete</span><span class="ann-tag">Announcement</span><b style="color:var(--text);display:block;padding-right:56px">${esc(a.title)}</b>${a.image_path?`<img class="ann-img" src="${esc(annPic(a.image_path))}" alt="" loading="lazy">`:''}<div style="font-size:13px;margin-top:4px;white-space:pre-line">${esc(a.body||'')}</div>${link(a)}<div style="font-size:11px;color:var(--sub);margin-top:3px">${new Date(a.created_at).toLocaleString()}</div></div>`}
     const n=it.n;
     return`<div class="note-item" style="${n.read?'':'background:rgba(127,127,127,.1);border-radius:10px;padding:10px 8px'}"><span class="del-note" onclick="delNotif('${esc(String(n.id))}')" role="button" aria-label="Delete notification">Delete</span><b style="color:var(--text);display:block;padding-right:56px">${esc(n.title)}</b><div style="font-size:13px;margin-top:2px">${esc(n.body||'')}</div><div style="font-size:11px;color:var(--sub);margin-top:3px">${new Date(n.created_at).toLocaleString()}</div></div>`}).join(''):'No notifications yet.';
+  if(typeof planReqHtml==='function')$('notifList').insertAdjacentHTML('afterbegin',planReqHtml());
 }
 function hideAnn(id){const st=annState();if(!st.hidden.includes(id))st.hidden.push(id);annSave(st);anns=anns.filter(a=>a.id!==id);drawNotifs();setDot()}
 async function delNotif(id){
@@ -84,6 +85,7 @@ async function clearNotifs(){
 }
 async function openNotifs(){
   await loadNotifs();
+  if(typeof loadPlanReqs==='function')await loadPlanReqs();
   drawNotifs();
   $('notifModal').classList.add('open');
   const st=annState();anns.forEach(a=>{if(!st.seen.includes(a.id))st.seen.push(a.id)});annSave(st);

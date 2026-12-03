@@ -32,7 +32,7 @@ async function loadPlan(){
   if(!planOk('biz')){delete state.biz;state.photos=[]}
   if(!planOk('custom_theme')&&state.themeKey==='custom'){state.themeKey='clean-light';localStorage.setItem('lynq_theme_key','clean-light')}
   if(Array.isArray(state.links)&&state.links.length>planLinks())state.links=state.links.slice(0,planLinks());
-  applyPlan();render();
+  applyPlan();render();loadPlanReqs();
 }
 function applyPlan(){
   document.querySelectorAll('[data-plan]').forEach(el=>el.classList.toggle('plan-off',!planOk(el.dataset.plan)));
@@ -62,9 +62,12 @@ function openPlanSheet(o){
   const cards=PLAN_ORDER.map((k,i)=>{
     const I=PLAN_INFO[k],on=i<=ci;
     return `<div class="pl-c${k===cur?' cur':''}"><div class="pl-h"><span class="pl-i">${planSvg(PLAN_ICON[k])}</span><div><b>${PLAN_NAME[k]}</b><small>${esc(I.tag)}</small></div>${k===cur?'<em>Your plan</em>':''}</div>`
-      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p><ul>${I.adds.map(f=>`<li class="${on?'on':'off'}">${planSvg(on?'check':'lock')}<span>${esc(f)}</span></li>`).join('')}</ul>${on?'':`<div class="pl-u">Unlocks with ${PLAN_NAME[k]}</div>`}</div>`;
+      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p><ul>${I.adds.map(f=>`<li class="${on?'on':'off'}">${planSvg(on?'check':'lock')}<span>${esc(f)}</span></li>`).join('')}</ul>${on?'':`<div class="pl-u">Unlocks with ${PLAN_NAME[k]}</div>`+(pendingPlanReq()?'':`<button class="gbtn primary pl-up" data-up="${k}" type="button">Upgrade for ${planPeso(PLAN_PRICE[k]-PLAN_PRICE[cur])} more</button>`)}</div>`;
   }).join('');
-  const foot=(cur!=='premium'?'<button class="gbtn primary" id="plsUp" type="button">Ask about upgrading on Instagram</button>':'')+`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
+  const pr=pendingPlanReq();
+  const foot=(pr?`<p class="up-note"><b>${esc(pr.ticket_no)}</b> is being checked. See it under the bell icon.</p>`:'')
+    +`<p class="up-note">Your plan belongs to your Google account for good. Plans cannot be downgraded or refunded. A Business or Premium card upgrades your account automatically when you claim it.</p>`
+    +`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
   $('plsBody').innerHTML=head+cards+`<div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
   $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
 }
@@ -104,9 +107,13 @@ async function planWelcome(){
 }
 
 $('planPill').addEventListener('click',()=>{if(isOwner)openPlanSheet({});else if(state.plan==='business'||state.plan==='premium')openVisitorPlan(state.plan)});
+$('plsOv').addEventListener('change',e=>{if(e.target.id==='upFile')pickProof(e.target)});
 $('plsOv').addEventListener('click',e=>{
   if(e.target===$('plsOv')||e.target.closest('[data-pls-close]'))closePlanSheet();
-  else if(e.target.closest('#plsUp'))window.open(UPGRADE_URL,'_blank','noopener');
+  else if(e.target.closest('[data-up]'))openUpgrade(e.target.closest('[data-up]').dataset.up);
+  else if(e.target.closest('#upBack'))openPlanSheet({});
+  else if(e.target.closest('#upSend'))submitUpgrade();
+  else if(e.target.closest('#upSeeReq')){closePlanSheet();openNotifs()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlanSheet()});
 
@@ -116,5 +123,93 @@ async function planLimitNudge(){
   const more=next==='Business'?15:next==='Premium'?30:0;
   const text='Your '+PLAN_NAME[PLAN.plan]+' plan allows up to '+planLinks()+' links. Remove one to add another.'+(next?' '+next+' allows up to '+more+'.':'');
   if(!next){lynqAlert(text,'Link limit reached');return}
-  if(await lynqDialog({title:'Link limit reached',text,ok:'Upgrade on Instagram',cancel:true,cancelText:'Not now'}))window.open(UPGRADE_URL,'_blank','noopener');
+  const pr=pendingPlanReq();
+  if(pr){lynqAlert(text+' Your request '+pr.ticket_no+' is being checked.','Link limit reached');return}
+  const key=PLAN.plan==='student_pro'?'business':'premium';
+  if(await lynqDialog({title:'Link limit reached',text,ok:'Upgrade to '+next,cancel:true,cancelText:'Not now'}))openUpgrade(key);
 }
+
+
+/* ---------- upgrading from inside the app ----------
+   The customer pays the price difference by GCash, uploads a screenshot and sends a request. A founder checks it in
+   Admin > Plan requests, types the GCash reference number and approves. Everything is also shown under the bell icon. */
+const PLAN_PRICE={student_pro:250,business:350,premium:450};   // shown until the database answers (plan_prices)
+const planPeso=n=>'₱'+Number(n).toLocaleString('en-PH');
+let PLAN_REQS=[],upGc=null,upBlob=null;
+const pendingPlanReq=()=>PLAN_REQS.find(r=>r.status==='pending')||null;
+async function loadPlanReqs(){
+  if(!curSession)return;
+  try{const{data}=await supabaseClient.rpc('my_plan_requests');PLAN_REQS=Array.isArray(data)?data:[]}catch(_e){PLAN_REQS=[]}
+  try{const{data}=await supabaseClient.rpc('plan_prices');if(data&&data.business)Object.keys(PLAN_PRICE).forEach(k=>{if(data[k])PLAN_PRICE[k]=Number(data[k])})}catch(_e){}
+}
+function planShrink(file,max){
+  return new Promise((res,rej)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');
+      c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error('image'))},'image/jpeg',.85)};
+    img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read that image.'))};img.src=u;
+  });
+}
+async function openUpgrade(k){
+  if(!PLAN||!PLAN_NAME[k])return;
+  const cur=PLAN.plan,diff=PLAN_PRICE[k]-PLAN_PRICE[cur];
+  if(diff<=0)return;
+  if(pendingPlanReq()){lynqAlert('Your request '+pendingPlanReq().ticket_no+' is still being checked. Please wait for it to finish.','Request in progress');return}
+  upBlob=null;
+  if(!upGc){upGc={};try{const{data}=await supabaseClient.rpc('shop_config');if(data&&typeof data==='object')upGc=data}catch(_e){}}
+  const who=[upGc.gcash_name?'Account name: '+upGc.gcash_name:'',upGc.gcash_number?'Number: '+upGc.gcash_number:''].filter(Boolean).join(' | ');
+  $('plsBody').innerHTML=`<div class="pl-ic">${planSvg(PLAN_ICON[k])}</div><h3>Upgrade to ${PLAN_NAME[k]}</h3>`
+    +`<p class="pl-lead">You only pay the difference: <b>${planPeso(diff)}</b> (${PLAN_NAME[k]} ${planPeso(PLAN_PRICE[k])} minus your ${PLAN_NAME[cur]} ${planPeso(PLAN_PRICE[cur])}).</p>`
+    +`<div class="up-pay"><img id="upQr" src="${esc(typeof GCASH_QR_URL!=='undefined'?GCASH_QR_URL:'')}" alt="GCash QR code" onerror="this.style.display='none'"><div><b>Pay with GCash</b><span>${esc(who||'Scan the QR code')}</span></div></div>`
+    +`<ol class="up-steps"><li>Send exactly <b>${planPeso(diff)}</b> by GCash.</li><li>Take a screenshot of the receipt.</li><li>Upload it here and send your request.</li></ol>`
+    +`<label class="up-file" for="upFile"><span id="upFileTxt">Upload payment screenshot</span></label><input type="file" id="upFile" accept="image/*" hidden><img id="upPrev" class="up-prev" alt="" hidden>`
+    +`<textarea id="upNote" class="up-note-in" maxlength="300" rows="2" placeholder="Note for our team (optional)"></textarea>`
+    +`<label class="up-agree"><input type="checkbox" id="upAgree"><span>I understand plans cannot be downgraded or refunded, and my plan stays with my Google account.</span></label>`
+    +`<p class="up-err" id="upErr" role="alert"></p>`
+    +`<div style="display:grid;gap:8px"><button class="gbtn primary" id="upSend" data-to="${k}" type="button">Send request</button><button class="gbtn" id="upBack" type="button">Back</button></div>`;
+  $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
+}
+async function pickProof(inp){
+  const f=inp.files[0],err=$('upErr');err.textContent='';upBlob=null;
+  if(!f){$('upPrev').hidden=true;$('upFileTxt').textContent='Upload payment screenshot';return}
+  if(f.size>20*1024*1024){err.textContent='That image is too large (max 20 MB).';inp.value='';return}
+  try{upBlob=await planShrink(f,1600)}catch(ex){err.textContent=ex.message||'Could not read that image.';inp.value='';return}
+  $('upPrev').src=URL.createObjectURL(upBlob);$('upPrev').hidden=false;$('upFileTxt').textContent='Change screenshot';
+}
+async function submitUpgrade(){
+  const err=$('upErr'),btn=$('upSend'),to=btn.dataset.to;err.textContent='';
+  if(!upBlob){err.textContent='Please upload your payment screenshot.';return}
+  if(!$('upAgree').checked){err.textContent='Please tick the box to continue.';return}
+  btn.disabled=true;btn.textContent='Sending...';
+  try{
+    const path=curSession.user.id+'/'+Date.now()+'.jpg';
+    const up=await supabaseClient.storage.from('plan-proofs').upload(path,upBlob,{contentType:'image/jpeg'});
+    if(up.error)throw new Error('Could not upload your screenshot. Please try again.');
+    const{data,error}=await supabaseClient.rpc('request_plan_upgrade',{p_to:to,p_proof_path:path,p_note:$('upNote').value.trim()||null});
+    if(error){try{await supabaseClient.storage.from('plan-proofs').remove([path])}catch(_e){}throw new Error(String(error.message||'').replace(/^.*?:\s*/,'')||'Could not send your request.')}
+    await loadPlanReqs();if(typeof loadNotifs==='function')loadNotifs();
+    $('plsBody').innerHTML=`<div class="pl-ic">${planSvg('check')}</div><h3>Request sent</h3>`
+      +`<p class="pl-lead"><b>${esc(data.ticket_no)}</b> &middot; ${planPeso(data.amount)} for ${PLAN_NAME[to]}</p>`
+      +`<p class="pl-lead">An admin will verify your payment screenshot and details. Your request is saved as a ticket under the bell icon, where you can follow every update.</p>`
+      +`<div style="display:grid;gap:8px"><button class="gbtn primary" id="upSeeReq" type="button">See my request</button><button class="gbtn" type="button" data-pls-close>Close</button></div>`;
+  }catch(ex){err.textContent=ex.message||'Something went wrong. Please try again.';btn.disabled=false;btn.textContent='Send request'}
+}
+
+/* the ticket shown at the top of the bell panel */
+function planReqHtml(){
+  const L=PLAN_REQS.slice(0,5);if(!L.length)return '';
+  const txt={pending:'An admin is checking your payment screenshot and details.',approved:'Payment confirmed. Your plan is now active.',rejected:'We could not confirm this payment. You can send a new request.',cancelled:'You cancelled this request.'};
+  const nm={pending:'Pending',approved:'Approved',rejected:'Not approved',cancelled:'Cancelled'};
+  return `<div class="prq-wrap"><div class="prq-title">Plan requests</div>`+L.map(r=>`<div class="prq"><div class="prq-h"><b>${esc(r.ticket_no)}</b><span class="prq-s s-${esc(r.status)}">${esc(nm[r.status]||r.status)}</span></div>`
+    +`<div class="prq-t">Upgrade to ${esc(r.to_label||PLAN_NAME[r.to_plan]||r.to_plan)} &middot; ${planPeso(r.amount)}</div><div class="prq-m">${esc(txt[r.status]||'')}${r.admin_note?` <i>Note: ${esc(r.admin_note)}</i>`:''}</div>`
+    +`<div class="prq-d">Sent ${new Date(r.created_at).toLocaleString()}${r.reviewed_at?' &middot; Updated '+new Date(r.reviewed_at).toLocaleString():''}</div>`
+    +(r.status==='pending'?`<button class="btn prq-x" data-pr-cancel="${esc(r.id)}" type="button">Cancel request</button>`:'')+`</div>`).join('')+`</div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-pr-cancel]');if(!b)return;
+  if(!await lynqDialog({title:'Cancel this request?',text:'If you already paid, please message us so we can sort it out. Plans are non-refundable.',ok:'Cancel request',cancel:true,cancelText:'Keep it'}))return;
+  const{error}=await supabaseClient.rpc('cancel_plan_request',{p_id:b.dataset.prCancel});
+  if(error)return;
+  await loadPlanReqs();await loadNotifs();drawNotifs();
+});

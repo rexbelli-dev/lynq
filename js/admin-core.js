@@ -17,8 +17,9 @@ const sbAdmin=SPLIT?window.supabase.createClient(ADMIN_URL,ADMIN_KEY,{auth:{stor
 /* these actions touch customers' cards and profiles, so they go to the MAIN project */
 const MAIN_RPC=new Set(['admin_cards','admin_users','admin_stats','admin_insights','admin_export','admin_generate_cards','admin_reset_card',
   'admin_set_stock','admin_stock','admin_set_verified','admin_set_plan','admin_tickets','admin_ticket_update','admin_ticket_archive','admin_ticket_delete',
+  'admin_plan_requests','admin_plan_request_ref','admin_plan_request_review','admin_plan_request_archive','admin_plan_request_delete_proof','admin_plan_request_count','admin_set_card_plan','admin_card_plans',
   'set_card_disabled','admin_referral_lookup','admin_backup_tables','admin_backup_page','admin_backup_done','admin_backup_last']);
-const MAIN_BUCKETS=new Set(['support-files']);
+const MAIN_BUCKETS=new Set(['support-files','plan-proofs']);
 const sb={
   auth:sbAdmin.auth,
   rpc:(fn,a)=>(MAIN_RPC.has(fn)?sbMain:sbAdmin).rpc(fn,a),
@@ -133,6 +134,7 @@ const NAV=[
  {id:'cards',t:'Cards',i:'card'},
  {id:'orders',t:'Orders',i:'bag',bottom:1},
  {id:'reviews',t:'Reviews',i:'chat'},
+ {id:'plans',t:'Plan requests',i:'wallet',f:1},
  {id:'catalog',t:'Shop designs',i:'card',f:1},
  {id:'ann',t:'Announcements',i:'bell',f:1},
  {id:'themes',t:'Theme logos',i:'image',f:1},
@@ -144,16 +146,16 @@ const NAV=[
  {id:'gen',t:'Generate cards',i:'plus'},
  {id:'log',t:'Activity log',i:'list'}
 ];
-const LOADERS={};let CUR='dash',OPENREP=0,NEWORD=0,NEWREV=0;
+const LOADERS={};let CUR='dash',OPENREP=0,NEWORD=0,NEWREV=0,NEWPLAN=0;
 const navList=()=>NAV.filter(n=>!n.f||isFounder());
 function buildNav(){
   const L=navList(),bt=L.filter(n=>n.bottom).slice(0,4);
   $('side').innerHTML=`<div class="brand"><img src="assets/lynq-logo.webp" alt=""><div><i class="wm" role="img" aria-label="LYNQ" style="height:16px;display:block"></i><span>Admin</span></div></div>`+
-    L.map(n=>`<button class="nv" data-go="${n.id}" aria-label="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.id==='rep'&&OPENREP?`<em class="dot">${OPENREP}</em>`:''}${n.id==='orders'&&NEWORD?`<em class="dot">${NEWORD}</em>`:''}${n.id==='reviews'&&NEWREV?`<em class="dot">${NEWREV}</em>`:''}</button>`).join('')+
+    L.map(n=>`<button class="nv" data-go="${n.id}" aria-label="${n.t}">${ic(n.i)}<span>${n.t}</span>${n.id==='rep'&&OPENREP?`<em class="dot">${OPENREP}</em>`:''}${n.id==='orders'&&NEWORD?`<em class="dot">${NEWORD}</em>`:''}${n.id==='reviews'&&NEWREV?`<em class="dot">${NEWREV}</em>`:''}${n.id==='plans'&&NEWPLAN?`<em class="dot">${NEWPLAN}</em>`:''}</button>`).join('')+
     `<div class="grow"></div><button class="nv hide" id="installBtn" aria-label="Install app">${ic('app')}<span>Install app</span></button>
      <button class="me" data-go="me" aria-label="My profile"><span class="av">${esc((ME.name||ME.email||'?')[0].toUpperCase())}</span><div><b class="sm">${esc(ME.name||'Me')}</b><small>${esc(ME.email)}</small></div></button>
      <button class="nv" id="outBtn" aria-label="Sign out">${ic('out')}<span>Sign out</span></button>`;
-  $('bnav').innerHTML=bt.map(n=>`<button class="bn" data-go="${n.id}">${ic(n.i)}${n.t==='Monitoring'?'Money':n.t}${n.id==='rep'&&OPENREP?`<em class="dot">${OPENREP}</em>`:''}${n.id==='orders'&&NEWORD?`<em class="dot">${NEWORD}</em>`:''}${n.id==='reviews'&&NEWREV?`<em class="dot">${NEWREV}</em>`:''}</button>`).join('')+`<button class="bn" id="moreBtn">${ic('more')}More</button>`;
+  $('bnav').innerHTML=bt.map(n=>`<button class="bn" data-go="${n.id}">${ic(n.i)}${n.t==='Monitoring'?'Money':n.t}${n.id==='rep'&&OPENREP?`<em class="dot">${OPENREP}</em>`:''}${n.id==='orders'&&NEWORD?`<em class="dot">${NEWORD}</em>`:''}${n.id==='reviews'&&NEWREV?`<em class="dot">${NEWREV}</em>`:''}${n.id==='plans'&&NEWPLAN?`<em class="dot">${NEWPLAN}</em>`:''}</button>`).join('')+`<button class="bn" id="moreBtn">${ic('more')}More</button>`;
   markNav();if(window._pwa)$('installBtn').classList.remove('hide');
 }
 function markNav(){document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===CUR));$('moreBtn')&&$('moreBtn').classList.toggle('on',!navList().filter(n=>n.bottom).slice(0,4).some(n=>n.id===CUR))}

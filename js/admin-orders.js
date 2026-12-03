@@ -57,7 +57,7 @@ function mailChip(m){return`<span class="chip ${m.status==='sent'?'g':m.status==
 function ordCard(o){
   const open=ORD.open===o.id,where=[o.city,o.province].filter(Boolean).join(', ');
   const unpaid=o.status==='new'&&Date.now()-new Date(o.created_at)>864e5;
-  let h=`<div class="card" style="margin:0 0 10px"><div class="row sp" data-o="${o.id}" style="cursor:pointer;flex-wrap:nowrap;gap:10px"><div style="min-width:0"><b>${esc(o.order_no)}</b> <span class="chip ${SCHIP[o.status]||''}">${esc(o.status)}</span>${unpaid?` <span class="chip r">Unpaid ${ago(o.created_at)}</span>`:''}${o.source&&o.source!=='shop'?` <span class="chip">${esc(srcName(o.source))}</span>`:''}${o.is_custom?' <span class="chip p">Custom</span>':''}${o.referral_code?' <span class="chip g">Referral</span>':''}${o.tracking_no?' <span class="chip p">Tracking</span>':''}
+  let h=`<div class="card" style="margin:0 0 10px"><div class="row sp" data-o="${o.id}" style="cursor:pointer;flex-wrap:nowrap;gap:10px"><div style="min-width:0"><b>${esc(o.order_no)}</b> <span class="chip ${SCHIP[o.status]||''}">${esc(o.status)}</span>${o.plan&&o.plan!=='student_pro'?` <span class="chip p">${o.plan==='premium'?'Premium':'Business'} plan</span>`:''}${unpaid?` <span class="chip r">Unpaid ${ago(o.created_at)}</span>`:''}${o.source&&o.source!=='shop'?` <span class="chip">${esc(srcName(o.source))}</span>`:''}${o.is_custom?' <span class="chip p">Custom</span>':''}${o.referral_code?' <span class="chip g">Referral</span>':''}${o.tracking_no?' <span class="chip p">Tracking</span>':''}
    <div class="mut sm">${esc(o.full_name||'')} · ${num(o.qty)} card${o.qty>1?'s':''}${where?' · '+esc(where):''}</div></div><div style="text-align:right;white-space:nowrap"><b>${PHP(o.total)}</b><div class="mut sm">${esc(ODT(o.created_at))}</div></div></div>`;
   if(open){
     const items=(o.items||[]).map(i=>`${esc(i.name||i.id)} ×${num(i.qty)}`).join(', ');
@@ -65,11 +65,11 @@ function ordCard(o){
     const tl=(o.events||[]).map(e=>({at:e.at,t:e.text,by:e.by})).concat([]).slice(0,8);
     h+=`<div style="margin-top:14px;display:grid;gap:14px">
      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-mail="${o.id}">${ic('mail')}Email customer</button><button class="btn sm" data-edit="${o.id}">${ic('edit')}Edit details</button><button class="btn sm" data-label="${o.id}">${ic('download')}Print label</button><button class="btn sm" data-rvlink="${o.id}">${ic('chat')}Review link</button></div>
-     <div><b>Items</b><div class="sm">${items}</div></div>
+     <div><b>Items</b><div class="sm">${items}</div>${o.plan&&o.plan!=='student_pro'?`<div class="sm" style="margin-top:4px"><b>${o.plan==='premium'?'Premium':'Business'} plan</b> chosen. Before shipping, set this plan on the ${num(o.qty)} card${o.qty>1?'s':''} in Inventory so the buyer's account upgrades when they claim it.</div>`:''}</div>
      <div><b>Price</b><div class="sm">Cards ${PHP(o.subtotal)} (${num(o.qty)} × ${PHP(o.unit_price)}) · Shipping ${PHP(o.shipping)}${o.shipping_discount?' − '+PHP(o.shipping_discount)+' discount':''}${o.referral_discount?' · Referral − '+PHP(o.referral_discount):''}${+o.manual_discount?' · Discount − '+PHP(o.manual_discount):''} · <b>Total ${PHP(o.total)}</b>${o.ship_zone==='davao'?' · Davao City':o.ship_zone==='mind'?' · Mindanao':o.ship_zone==='far'?' · Outside Mindanao':''}</div></div>
      <div><b>Customer</b><div class="sm">${esc(o.full_name||'')}${o.phone?' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a>':''}${o.email?' · '+esc(o.email):' · <span class="mut">no email yet</span>'}</div></div>
      <div><b>Deliver to</b><div class="sm">${addr?esc(addr):'<span class="mut">No address</span>'}</div></div>
-     ${o.referral_code?`<div><b>Referral</b><div class="sm">Code <code>${esc(o.referral_code)}</code> · Referred by ${o.referrer_email?esc(o.referrer_email):'unknown'}${o.referrer_card_uid?' · from card <code>'+esc(o.referrer_card_uid)+'</code>':''}<br>Code applied: ${esc(ODT(o.referral_applied_at))}<br>Order placed: ${esc(ODT(o.created_at))}</div></div>`:''}
+     ${o.referral_code?`<div><b>Referral</b><div class="sm">Code <code>${esc(o.referral_code)}</code> · Referred by ${o.referrer_email?esc(o.referrer_email):'<span data-ref="'+esc(o.referral_code)+'" class="mut">checking…</span>'}${o.referrer_card_uid?' · from card <code>'+esc(o.referrer_card_uid)+'</code>':''}<br>Code applied: ${esc(ODT(o.referral_applied_at))}<br>Order placed: ${esc(ODT(o.created_at))}</div></div>`:''}
      <div><b>Payment</b><div class="sm">${esc(o.payment_method||'GCash')}${o.payment_ref?' · reference '+esc(o.payment_ref):''}${o.paid_at?' · paid '+esc(ODT(o.paid_at)):''}</div>${o.proof_path?`<div id="img-p-${o.id}" class="mut sm">Loading screenshot…</div>`:''}</div>
      ${o.is_custom?`<div><b>Custom design</b><div class="sm">${esc(o.design_notes||'')}</div><div id="img-d-${o.id}" class="mut sm">Loading design…</div></div>`:''}
      <div><b>Tracking number</b> <span class="mut sm">(optional, goes into the “shipped” email)</span><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input id="trk-${o.id}" value="${esc(o.tracking_no||'')}" placeholder="Tracking number" style="flex:1;min-width:160px" aria-label="Tracking number"><input id="cr-${o.id}" list="courierList" value="${esc(o.courier||'')}" placeholder="Courier" style="flex:1;min-width:130px" aria-label="Courier"><button class="btn sm" data-trk="${o.id}">Save tracking</button></div></div>
@@ -86,6 +86,10 @@ async function loadImgs(id){
     if(!path){box.textContent='No '+label;return}
     const r=await sb.storage.from('order-files').createSignedUrl(path,3600);
     box.innerHTML=r.data&&r.data.signedUrl?`<a href="${esc(r.data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(r.data.signedUrl)}" alt="${label}" style="max-width:260px;max-height:340px;border-radius:10px;border:1px solid var(--line)"></a><div class="mut sm">Tap to open full size</div>`:'Could not load the image.'};
+  document.querySelectorAll('[data-ref]').forEach(async el=>{ /* who owns the referral code (card database) */
+    if(el.dataset.done)return;el.dataset.done='1';
+    const r=await sb.rpc('admin_referral_lookup',{p_code:el.dataset.ref});
+    el.textContent=r.data&&r.data.found?(r.data.email||'a LYNQ member')+(r.data.card_uid?' (card '+r.data.card_uid+')':''):(r.error?'unknown (connect the card database)':'code not found');});
   put(o.proof_path,'img-p-'+id,'payment screenshot');if(o.is_custom)put(o.design_path,'img-d-'+id,'design');
 }
 
