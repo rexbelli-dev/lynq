@@ -8,6 +8,16 @@
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* The styles for the upgrade screens live here, so they always match this script (no stale-stylesheet mix-ups). */
 (function(){if(document.getElementById('planCss'))return;const s=document.createElement('style');s.id='planCss';s.textContent=`
+.pl-wrap{position:relative}
+#plsOv.open{visibility:visible!important}
+.pl-arr{display:none}
+@media(hover:hover) and (pointer:fine){
+  .pl-arr{display:flex;position:absolute;top:0;bottom:10px;width:46px;z-index:2;align-items:center;border:0;padding:0;cursor:pointer;color:#fff;font-size:40px;line-height:1;font-family:inherit;opacity:.35;transition:opacity .2s;justify-content:center}
+  .pl-arr.l{left:-16px;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent)}
+  .pl-arr.r{right:-16px;background:linear-gradient(270deg,rgba(255,255,255,.14),transparent)}
+  .pl-arr:hover{opacity:.85}
+  .pl-arr.off{opacity:0;pointer-events:none}
+}
 /* ---- plan sheet ---- */
 .dlg.min{opacity:1;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .5s,backdrop-filter .5s}
 .pls-box{max-width:420px;max-height:88vh;overflow-y:auto;align-items:stretch;text-align:left;gap:10px;padding:22px 16px 16px}
@@ -146,13 +156,16 @@ function drawPlanPill(){
   b.setAttribute('aria-label',icon?PLAN_NAME[key]+' profile. Tap to learn what this means':'Your plan: '+PLAN_NAME[key]+'. Tap to see what is included');
 }
 
+function plReset(){const b=$('plsBox'),o=$('plsOv');b.style.transition=b.style.transform=b.style.opacity='';o.style.transition='';o.style.visibility='';o.classList.remove('min')}
+function plNav(d){const r=$('plRail');if(!r)return;const c=r.children[0].offsetWidth+12;r.scrollBy({left:d*c,behavior:'smooth'})}
 function plDots(){
   const r=$('plRail');if(!r)return;let best=0,d=1e9;[...r.children].forEach((c,i)=>{const x=Math.abs(c.offsetLeft+c.offsetWidth/2-(r.scrollLeft+r.clientWidth/2));if(x<d){d=x;best=i}});
   [...$('plDots').children].forEach((e,i)=>e.classList.toggle('on',i===best));
+  const L=$('plPrev'),R=$('plNext');if(L)L.classList.toggle('off',r.scrollLeft<8);if(R)R.classList.toggle('off',r.scrollLeft>r.scrollWidth-r.clientWidth-8);
 }
 function openPlanSheet(o){
   o=o||{};if(!PLAN)return;
-  { const b=$('plsBox');b.style.transition=b.style.transform=b.style.opacity='';$('plsOv').classList.remove('min') }
+  plReset();
   const cur=PLAN.plan,ci=PLAN_ORDER.indexOf(cur);
   const head=o.welcome
     ?`<div class="pl-ic">${planSvg(PLAN_ICON[cur])}</div><h3>Welcome to LYNQ!</h3><p class="pl-lead">Your profile is live. You are on the <b>${PLAN_NAME[cur]}</b> plan. Here is what each plan includes.</p>`
@@ -170,7 +183,7 @@ function openPlanSheet(o){
   const foot=(pr?`<p class="up-note"><b>${esc(pr.ticket_no)}</b> is being checked. See it under the bell icon.</p>`:'')
     +`<p class="up-note">Your plan belongs to your Google account for good. Plans cannot be downgraded or refunded. A Business or Premium card upgrades your account automatically when you claim it.</p>`
     +`<button class="gbtn" type="button" data-pls-close>${o.welcome?'Got it':'Close'}</button>`;
-  $('plsBody').innerHTML=head+`<div class="pl-rail" id="plRail">${cards}</div><div class="pl-dots" id="plDots">${dots}</div><div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
+  $('plsBody').innerHTML=head+`<div class="pl-wrap"><button class="pl-arr l" id="plPrev" type="button" aria-label="Previous plan">&#8249;</button><div class="pl-rail" id="plRail">${cards}</div><button class="pl-arr r" id="plNext" type="button" aria-label="Next plan">&#8250;</button></div><div class="pl-dots" id="plDots">${dots}</div><div style="display:grid;gap:8px;margin-top:4px">${foot}</div>`;
   $('plsBox').scrollTop=0;
   const rail=$('plRail'),tgt=rail.children[Math.min(ci+(o.welcome?0:1),PLAN_ORDER.length-1)];
   $('plsOv').classList.add('open');requestAnimationFrame(()=>{rail.scrollLeft=tgt.offsetLeft-(rail.clientWidth-tgt.offsetWidth)/2;plDots()});
@@ -178,6 +191,7 @@ function openPlanSheet(o){
 }
 /* what a visitor sees when they tap a Business / Premium badge */
 function openVisitorPlan(k){
+  plReset();
   const biz=k==='business';
   $('plsBody').innerHTML=`<div class="pl-ic">${planSvg(PLAN_ICON[k])}</div><h3>${biz?'Business profile':'Premium profile'}</h3>`
     +`<p class="pl-lead">${biz?'This LYNQ is on the Business plan. Business profiles can list their services and products with prices and photos, and add a Book now or Order now button.'
@@ -197,7 +211,7 @@ function closePlanSheet(){
     box.style.transition='transform .6s cubic-bezier(.5,0,.2,1),opacity .5s ease .1s';
     box.style.transform=`translate(${dx}px,${dy}px) scale(.06)`;box.style.opacity='0';
     ov.classList.add('min');ov.classList.remove('open');
-    setTimeout(()=>{ov.classList.remove('min');pill.classList.add('pop');setTimeout(()=>pill.classList.remove('pop'),950);setTimeout(()=>{if(!ov.classList.contains('open')){box.style.transition=box.style.transform=box.style.opacity=''}},700)},620);
+    setTimeout(()=>{ov.style.transition='none';ov.classList.remove('min','open');ov.style.visibility='hidden';pill.classList.add('pop');setTimeout(()=>pill.classList.remove('pop'),950);setTimeout(()=>{if(!ov.classList.contains('open'))plReset()},400)},640);
   }else ov.classList.remove('open');
 }
 /* shown once, right after a new owner finishes the set-up wizard */
@@ -216,12 +230,14 @@ $('plsOv').addEventListener('change',e=>{if(e.target.id==='upFile')pickProof(e.t
 $('plsOv').addEventListener('click',e=>{
   if(e.target===$('plsOv')||e.target.closest('[data-pls-close]'))closePlanSheet();
   else if(e.target.closest('[data-up]'))openUpgrade(e.target.closest('[data-up]').dataset.up);
+  else if(e.target.closest('#plPrev'))plNav(-1);
+  else if(e.target.closest('#plNext'))plNav(1);
   else if(e.target.closest('#upQrBtn'))openQrZoom();
   else if(e.target.closest('#upBack'))openPlanSheet({});
   else if(e.target.closest('#upSend'))submitUpgrade();
   else if(e.target.closest('#upSeeReq')){closePlanSheet();openNotifs()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlanSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlanSheet();else if($('plsOv').classList.contains('open')&&$('plRail')){if(e.key==='ArrowRight')plNav(1);else if(e.key==='ArrowLeft')plNav(-1)}});
 
 /* shown when the owner tries to add more links than their plan allows */
 async function planLimitNudge(){
