@@ -8,6 +8,8 @@
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* The styles for the upgrade screens live here, so they always match this script (no stale-stylesheet mix-ups). */
 (function(){if(document.getElementById('planCss'))return;const s=document.createElement('style');s.id='planCss';s.textContent=`
+/* Education and Work boxes: no border (any theme) */
+.eduroadmap-box,html[data-theme] .eduroadmap-box{border:0!important;box-shadow:none!important}
 .pl-wrap{position:relative}
 #plsOv.open{visibility:visible!important}
 .pl-arr{display:none}
