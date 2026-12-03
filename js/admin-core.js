@@ -2,7 +2,28 @@
    Shared tools for the admin app: database connection, small helpers, icons, charts,
    popups, the menu, and page switching. Other admin-*.js files use these. */
 
-const sb=window.supabase.createClient('https://cmiuramqfgwyumniedfv.supabase.co','sb_publishable_yegka1PYoQm-U1dpEJJJHA_qbb1ujc6');
+/* ---------- the TWO databases ----------
+   ADMIN project = team, money, orders, customers, reviews, shop, announcements, theme logos (this is where you sign in first).
+   MAIN project  = NFC cards, profiles, taps, reports (the customers' data).
+   Fill in the ADMIN values after you create the new project (see the setup guide). While they still say PASTE,
+   everything keeps using the main project exactly like before, so nothing breaks. */
+const MAIN_URL='https://cmiuramqfgwyumniedfv.supabase.co',MAIN_KEY='sb_publishable_yegka1PYoQm-U1dpEJJJHA_qbb1ujc6';
+const ADMIN_URL='PASTE_NEW_ADMIN_PROJECT_URL',ADMIN_KEY='PASTE_NEW_ADMIN_PROJECT_PUBLISHABLE_KEY';
+const SPLIT=!/PASTE/.test(ADMIN_URL+ADMIN_KEY);
+/* only the database that started the Google sign-in may read the sign-in result from the address bar */
+let OAUTH_FOR='admin';try{OAUTH_FOR=sessionStorage.getItem('lynq_oauth_for')||'admin';sessionStorage.removeItem('lynq_oauth_for')}catch(_e){}
+const sbMain=window.supabase.createClient(MAIN_URL,MAIN_KEY,SPLIT?{auth:{detectSessionInUrl:OAUTH_FOR==='main'}}:undefined);
+const sbAdmin=SPLIT?window.supabase.createClient(ADMIN_URL,ADMIN_KEY,{auth:{storageKey:'lynq-admin-auth',detectSessionInUrl:OAUTH_FOR==='admin'}}):sbMain;
+/* these actions touch customers' cards and profiles, so they go to the MAIN project */
+const MAIN_RPC=new Set(['admin_cards','admin_users','admin_stats','admin_insights','admin_export','admin_generate_cards','admin_reset_card',
+  'admin_set_stock','admin_stock','admin_set_verified','admin_set_plan','admin_tickets','admin_ticket_update','admin_ticket_archive','admin_ticket_delete',
+  'set_card_disabled','admin_referral_lookup','admin_backup_tables','admin_backup_page','admin_backup_done','admin_backup_last']);
+const MAIN_BUCKETS=new Set(['support-files']);
+const sb={
+  auth:sbAdmin.auth,
+  rpc:(fn,a)=>(MAIN_RPC.has(fn)?sbMain:sbAdmin).rpc(fn,a),
+  storage:{from:b=>(MAIN_BUCKETS.has(b)?sbMain:sbAdmin).storage.from(b)},
+  from:t=>sbMain.from(t)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=location.origin+'/';                       // where the profile page lives (cards open this)
@@ -144,7 +165,7 @@ function go(id){
 }
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){document.querySelector('.ov')&&document.querySelector('.ov').close();go(g.dataset.go);return}
-  if(e.target.closest('#outBtn')||e.target.closest('[data-out]')){sb.auth.signOut().then(()=>location.reload());return}
+  if(e.target.closest('#outBtn')||e.target.closest('[data-out]')){Promise.all([sb.auth.signOut(),SPLIT?sbMain.auth.signOut():null]).then(()=>location.reload());return}
   if(e.target.closest('#moreBtn')){
     const items=navList().filter(n=>!navList().filter(m=>m.bottom).slice(0,4).includes(n));
     const o=modal(`<h2>More</h2><div style="display:flex;flex-direction:column;gap:8px">${items.map(n=>`<button class="btn" data-go="${n.id}" style="justify-content:flex-start">${ic(n.i)}${n.t}</button>`).join('')}<button class="btn" data-go="me" style="justify-content:flex-start">${ic('users')}My profile</button>${window._pwa?`<button class="btn" id="installBtn2" style="justify-content:flex-start">${ic('app')}Install app</button>`:''}<button class="btn dng" data-out style="justify-content:flex-start">${ic('out')}Sign out</button></div>`);return}

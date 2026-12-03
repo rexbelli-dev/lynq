@@ -10,7 +10,7 @@ const TOUR=[
  {s:3,t:'Contact & payment',x:'Add your phone, email and your GCash or Maya QR so people can reach and pay you.'},
  {s:4,t:'Education & work',x:'Share where you studied and where you work. Education and Work experience sit right here.'},
  {s:6,t:'Add a link',x:'Add Instagram, Facebook, WhatsApp, your website and more. Tap the × on a link to remove it.'},
- {s:7,t:'Selling something?',x:'Turn on Business mode to list services or products with prices and photos, add a Book or Order button, and show a status badge.'},
+ {s:7,p:'biz',t:'Selling something?',x:'Turn on Business mode to list services or products with prices and photos, add a Book or Order button, and show a status badge.'},
  {s:8,t:'Your share link',x:'Choose a short username to share online. Your card still opens with its own serial number.'},
  {bar:1,t:'Save & publish',x:'Nothing goes live until you press this. Do it when you are finished.'},
  {t:'You are all set!',x:'Open the menu (top right) any time for My cards, Analytics and more. You can replay this tour from the menu under Tutorial.'}
@@ -22,7 +22,8 @@ function tourTarget(st){
   const sec=document.querySelectorAll('#editPanel > details.sec')[st.s];
   return sec?sec.querySelector('summary'):null;
 }
-function showTour(i){
+function showTour(i,dir){
+  if(TOUR[i]&&TOUR[i].p&&!planOk(TOUR[i].p))return showTour(i+(dir||1),dir);
   tourI=i;const st=TOUR[i],el=tourTarget(st),card=$('tourCard'),spot=$('tourSpot');
   clearInterval(tourTimer);
   const tx=(TOURX[LANG]||[])[i];

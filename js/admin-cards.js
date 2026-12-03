@@ -91,13 +91,20 @@ async function stkClick(e){
 let USERS=[];
 LOADERS.users=async()=>{const p=$('p-users');if(!p.dataset.ready){p.dataset.ready=1;p.innerHTML=pageHead('Users','Everyone with a LYNQ profile')+`<input id="uq" placeholder="Filter by name, email or username" aria-label="Filter users" style="margin-bottom:14px"><div id="users" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>`;
   $('uq').addEventListener('input',drawUsers);
-  $('users').addEventListener('change',async e=>{const s=e.target.closest('select[data-u]');if(!s)return;await rpc('admin_set_verified',{p_user:s.dataset.u,p_kind:s.value},'Badge updated');LOADERS.users()})}
+  $('users').addEventListener('change',async e=>{const s=e.target.closest('select[data-u],select[data-p]');if(!s)return;
+    if(s.dataset.p){await rpc('admin_set_plan',{p_user:s.dataset.p,p_plan:s.value},'Plan updated');LOADERS.users();return}
+    await rpc('admin_set_verified',{p_user:s.dataset.u,p_kind:s.value},'Badge updated');LOADERS.users()})}
   const{data,error}=await sb.rpc('admin_users');if(error||!data){$('users').innerHTML='<div class="empty">Could not load.</div>';return}USERS=data;drawUsers()};
 function drawUsers(){
   const f=$('uq').value.trim().toLowerCase();
   const L=USERS.filter(u=>!f||[u.email,u.name,u.handle,u.ref_code].join(' ').toLowerCase().includes(f));
   $('users').innerHTML=L.length?L.map(u=>`<div class="card" style="margin:0"><div class="row sp" style="flex-wrap:nowrap"><div style="min-width:0">${u.first_card?`<a href="${BASE}?card=${encodeURIComponent(u.first_card)}&nt=1" target="_blank" rel="noopener"><b>${esc(u.name||u.email)}</b></a>`:`<b>${esc(u.name||u.email)}</b>`}<div class="mut sm" style="overflow-wrap:anywhere">${esc(u.email)}${u.handle?' · @'+esc(u.handle):''}${u.ref_code?' · ref '+esc(u.ref_code):''} · ${u.cards} card${u.cards==1?'':'s'}</div></div>
-  <select data-u="${esc(u.user_id)}" aria-label="Verified badge for ${esc(u.name||u.email)}" style="width:auto"><option value="">No badge</option>${['staff','student','company'].map(k=>`<option value="${k}"${u.verified===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)} ✓</option>`).join('')}</select></div></div>`).join(''):'<div class="empty">No users.</div>';
+  <div class="row" style="flex-wrap:nowrap;gap:6px">${planPick(u)}<select data-u="${esc(u.user_id)}" aria-label="Verified badge for ${esc(u.name||u.email)}" style="width:auto"><option value="">No badge</option>${['staff','student','company'].map(k=>`<option value="${k}"${u.verified===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)} ✓</option>`).join('')}</select></div></div></div>`).join(''):'<div class="empty">No users.</div>';
+}
+const PLANS=[['student_pro','Student / Professional'],['business','Business'],['premium','Premium']];
+function planPick(u){
+  const cur=u.plan||'student_pro',name=(PLANS.find(p=>p[0]===cur)||[0,cur])[1];
+  return isFounder()?`<select data-p="${esc(u.user_id)}" aria-label="Plan for ${esc(u.name||u.email)}" style="width:auto">${PLANS.map(p=>`<option value="${p[0]}"${cur===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select>`:`<span class="mut sm">${esc(name)}</span>`;
 }
 
 /* ---------- generate cards ---------- */
@@ -114,5 +121,7 @@ LOADERS.gen=()=>{const p=$('p-gen');if(p.dataset.ready)return;p.dataset.ready=1;
 
 /* ---------- activity log ---------- */
 LOADERS.log=async()=>{const p=$('p-log');p.innerHTML=pageHead('Activity log','Who did what, and when')+'<div id="logList"></div>';
-  const{data}=await sb.rpc('admin_log',{p_limit:150});
+  let{data}=await sb.rpc('admin_log',{p_limit:150});
+  if(SPLIT){const m=await sbMain.rpc('admin_log',{p_limit:150}); /* card actions are logged in the card database */
+    data=(data||[]).concat(Array.isArray(m.data)?m.data:[]).sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,150)}
   $('logList').innerHTML=data&&data.length?`<div class="card"><div class="rows">${data.map(r=>`<div class="rr" style="grid-template-columns:minmax(120px,1fr) 2fr 170px" data-cols><div class="b" data-l="Action">${esc(r.action)}</div><div class="mut sm" data-l="Who">${esc(r.staff_email||'')}${r.target?' · '+esc(r.target):''}${r.detail?' · '+esc(r.detail):''}</div><div class="mut sm" data-l="When">${new Date(r.at).toLocaleString()}</div></div>`).join('')}</div></div>`:'<div class="empty">No staff actions yet.</div>'};

@@ -5,7 +5,7 @@
 function setOwnerUI(){
   document.body.classList.add('is-owner');isOwner=true;$('editFab').classList.remove('hidden');$('inboxFab').classList.remove('hidden');$('ownDock').classList.remove('hidden');
   $('visitorNoteSection').classList.add('hidden');$('authPromptBtn').classList.add('hidden');
-  $('switchAccountBtn').classList.remove('hidden');fetchInboxNotes();
+  $('switchAccountBtn').classList.remove('hidden');fetchInboxNotes();loadPlan();
 }
 async function handleNfcCardBinding(){
   let uid=new URLSearchParams(location.search).get('card');
@@ -191,6 +191,7 @@ async function init(){
   });
   $('addLinkBtn').addEventListener('click',()=>{
     const platform=$('platformSel').value,url=$('linkUrl').value.trim();if(!url)return;
+    if(state.links.length>=planLinks()){lynqAlert('Your plan allows up to '+planLinks()+' links. Remove one to add another.','Link limit reached');return}
     state.links.push({platform,url,customName:platform==='website'?$('customNameInput').value.trim():'',logo:platform==='website'?pendingLogo:''});pendingLogo='';syncLogoUI();
     $('linkUrl').value=platform==='whatsapp'?'https://wa.me/':'';$('customNameInput').value='';render();
   });
@@ -205,8 +206,8 @@ async function init(){
     catch(err){s.textContent='Could not save: '+(err?.message||'Please try again.')}
   });
   $('editFab').addEventListener('click',()=>{editing=!editing;$('inboxPanel').classList.add('hidden');render();maybeTour()});
-  $('tcNext').onclick=()=>{if(tourI>=TOUR.length-1)endTour();else showTour(tourI+1)};
-  $('tcBack').onclick=()=>{if(tourI>0)showTour(tourI-1)};
+  $('tcNext').onclick=()=>{if(tourI>=TOUR.length-1)endTour();else showTour(tourI+1,1)};
+  $('tcBack').onclick=()=>{if(tourI>0)showTour(tourI-1,-1)};
   $('tcSkip').onclick=endTour;
   $('mQr').onclick=()=>{pops();openQr()};$('mCommunity').onclick=()=>{pops();window.open(COMMUNITY_URL,'_blank','noopener')};$('mRef').onclick=()=>{pops();showReferral()};
   $('bizTpl').addEventListener('click',e=>{const x=e.target.closest('button[data-t]');if(x)applyBizTpl(x.dataset.t)});
