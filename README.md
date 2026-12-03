@@ -31,6 +31,7 @@ sql/               scripts you paste into Supabase
 | Terms and Privacy text | inside `portfolio.html` (search `tplTerms`, `tplPrivacy`) |
 | What happens on tap | `js/card-binding.js` |
 | Plans (what Basic, Business and Premium can use; plan pill and plan sheet are in js/plan.js) | numbers live in the database table `plan_limits` (`sql/23-plans.sql`); hiding locked parts is `js/plan.js`; mark a part of the page as plan-only with `data-plan="biz"` (or `custom_theme`, `analytics`); change someone's plan in Admin > Users |
+| Plan purchases (plan on the card, upgrade requests with GCash screenshot, never-downgrade, plan at shop checkout) | `sql/25-plan-purchases.sql`; customer side is the end of `js/plan.js`; admin page is `js/admin-plans.js`; card plans are set in Admin > Inventory; checkout choice is in `landing/shop/shop.js`; add-on prices are `plan_business_add` and `plan_premium_add` in shop settings |
 | Admin app (dashboard, cards, reports, monitoring, team) | `admin.html`, `css/admin.css`, `js/admin-*.js` (one file per page; `admin-money.js` is Monitoring) |
 
 Tip: open `styleguide.html` after any CSS or icon change to see everything at once.

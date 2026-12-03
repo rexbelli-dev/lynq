@@ -1,0 +1,37 @@
+LYNQ plans: how buying and upgrading works
+===========================================
+
+THE RULES (built into the database, nobody can bypass them)
+ 1. A plan belongs to the Google ACCOUNT, forever. If someone claims a Business or Premium card, their account is
+    upgraded the moment they claim it. One card gives its plan one time.
+ 2. Plans only go up. Nobody can downgrade an account, not even a founder. Only a CEO can correct a mistake, and it is logged.
+ 3. No refunds: the app says so before anyone pays. Nothing in the system pays money back.
+ 4. If someone deletes their account, the plan goes with it. (Staff can set it again in Admin > Users.)
+ 5. Extra cards for the same person cost the Basic price. Their account is already upgraded.
+
+PRICES
+ Basic 250 (card included)   Business 350   Premium 450
+ Upgrading later = the difference only (Basic to Business 100, Basic to Premium 200, Business to Premium 100).
+ Edit prices: plan_limits.price in Supabase, and the add-on numbers in the shop settings
+ (plan_business_add = 100, plan_premium_add = 200).
+
+WHEN SOMEONE BUYS A CARD WITH A PLAN (shop checkout)
+ 1. They pick Basic, Business or Premium at checkout. The price is calculated by the database.
+ 2. In Admin > Orders you see a "Business plan" or "Premium plan" chip on the order.
+ 3. Before shipping, go to Admin > Inventory, tick the cards you are sending, press "Set plan on N selected".
+    Those cards now show a "Business card" or "Premium card" chip.
+ 4. When the buyer claims the card, the account upgrades by itself and they get a message under the bell.
+
+WHEN SOMEONE UPGRADES FROM THE APP
+ 1. They tap their plan pill, then "Upgrade for P100 more", pay by GCash, upload the screenshot, tick the box and send.
+ 2. They get ticket PR-1001 under their bell icon with live status (Pending, Approved, Not approved, Cancelled).
+ 3. You get an email (same alert email as reports) and a red dot on Admin > Plan requests.
+ 4. Open the request, look at the screenshot, check the payment in your GCash app, TYPE the reference number, press Save.
+ 5. Press Approve (needs the reference number) or Reject (with a reason). The customer is told right away.
+ 6. Later you can press "Delete screenshot". The picture goes away, but the reference number, amount, dates and who
+    approved it stay on the record, even after you Archive it.
+
+WHAT YOU DO
+ 1. Run sql/25-plan-purchases.sql in the Supabase SQL Editor (run 23 and 24 first if you have not).
+ 2. Upload the files from the zip to GitHub (same folders), wait for Cloudflare, refresh the pages twice.
+ 3. Put your GCash QR picture at landing/shop/assets/gcash-qr.png (the app uses the same picture from lynq.ph).
