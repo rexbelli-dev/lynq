@@ -64,7 +64,8 @@ function buildMenu(){
   const signed=!!curSession;
   $('mSignIn').classList.toggle('hidden',signed||!$('signInLink'));
   $('mSaveThis').classList.toggle('hidden',isOwner||!currentCardUid);
-  $('setAcct').classList.toggle('hidden',!(signed&&hasAccount));$('setTour').classList.toggle('hidden',!isOwner);
+  $('mModes').classList.toggle('hidden',!isOwner);
+  $('mSettings').classList.toggle('hidden',!(signed&&hasAccount));
   const go=signed&&hasAccount&&!!myUid&&!isOwner;
   $('mGoMine').classList.toggle('hidden',!go);$('goMineBtn').classList.toggle('hidden',!go);
   $('mTour').classList.toggle('hidden',!isOwner);
@@ -73,12 +74,11 @@ function buildMenu(){
   {const g=!isOwner&&!(signed&&hasAccount)&&!!GET_LYNQ_URL,gl=$('getLynq');
    gl.classList.toggle('hidden',!g);
    if(g)gl.href=GET_LYNQ_URL+(curRef?(GET_LYNQ_URL.includes('?')?'&':'?')+'ref='+encodeURIComponent(curRef):'')}
-  $('mReport').classList.toggle('hidden',!(signed&&hasAccount));
   $('bellBtn').classList.toggle('hidden',!(signed&&hasAccount));$('reportBtn').classList.toggle('hidden',!(signed&&hasAccount&&isOwner));
   if(signed&&hasAccount&&!notifLoaded){notifLoaded=true;loadNotifs()}
   $('mCards').classList.toggle('hidden',!(signed&&hasAccount));
   $('mStats').classList.toggle('hidden',!(signed&&hasAccount&&(isOwner||!!myUid)));
-  {const inst=!standalone();$('mInstall').classList.toggle('hidden',!inst);$('setInstall').classList.toggle('hidden',!inst)}
+  {const inst=!standalone();$('mInstall').classList.toggle('hidden',!inst)}
   $('mAdmin').classList.toggle('hidden',!isStaff);
 }
 let scVisitor=false,scSent=false;const SC_T='Share your contact with the profile owner';

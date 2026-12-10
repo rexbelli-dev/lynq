@@ -122,11 +122,12 @@ const PLAN_ICON={student_pro:'user',business:'store',premium:'crown'};
 const PLAN_INFO={
  student_pro:{price:'₱250',priceNote:'Card included',tag:'For students and young professionals'},
  business:{price:'₱350',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses'},
- premium:{price:'₱450',priceNote:'Card + Premium plan',tag:'For professionals, creators and brands'}
+ premium:{price:'₱450',priceNote:'Card + Premium plan',tag:'Two profiles on one card, unlimited links, any color'}
 };
 /* one row per feature; the three values are Basic, Business, Premium. true = included, false = not included, text = shown as is */
 const PLAN_ROWS=[
  ['Links on your profile',['3','6','Unlimited'],1],
+ ['Profiles on one card',['1 profile','1 profile','2 profiles'],1],
  ['Preset and special themes',[true,true,true]],
  ['Education and work',[true,true,true]],
  ['Your QR code and share link',[true,true,true]],
@@ -147,6 +148,7 @@ async function loadPlan(){
   if(!planOk('biz')){delete state.biz;state.photos=[]}
   if(!planOk('custom_theme')&&state.themeKey==='custom'){state.themeKey='clean-light';localStorage.setItem('lynq_theme_key','clean-light')}
   applyPlan();render();loadPlanReqs();
+  if(typeof loadModes==='function')loadModes();
 }
 function applyPlan(){
   document.querySelectorAll('[data-plan]').forEach(el=>el.classList.toggle('plan-off',!planOk(el.dataset.plan)));

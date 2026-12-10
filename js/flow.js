@@ -44,7 +44,7 @@ async function homePicker(session){
     <button class="gbtn white" id="homeOut" style="margin-top:6px">Use a different account</button>`);
   }else{
     flowShow(`${CARD_HTML}<h2>Choose your card</h2><p>Signed in as ${esc(session.user.email||'')}. Which card do you want to open?</p>
-    <div class="gpanel" style="gap:10px">${data.map((c,i)=>`<a class="gbtn primary" href="${location.pathname}?card=${encodeURIComponent(c.nfc_uid)}" style="text-decoration:none">Card ${i+1} &middot; ${esc(c.nfc_uid)}${c.disabled?' (turned off)':''}</a>`).join('')}</div>
+    <div class="gpanel" style="gap:10px">${data.map((c,i)=>`<a class="gbtn primary" href="${location.pathname}?card=${encodeURIComponent(c.nfc_uid)}" style="text-decoration:none">Card ${i+1} &middot; ${esc(c.nfc_uid)}${c.disabled?' (locked)':''}</a>`).join('')}</div>
     <button class="gbtn" id="homeOut" style="margin-top:6px">Use a different account</button>`);
   }
   $('homeOut').onclick=async()=>{setLoginFlag(false);await supabaseClient.auth.signOut();supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}})};

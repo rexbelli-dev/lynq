@@ -28,7 +28,7 @@ async function handleNfcCardBinding(){
   else{const c=localStorage.getItem('lynq_card_'+uid);if(c&&(error||!navigator.onLine)){try{rec=JSON.parse(c);error=null;offline=true}catch(_e){}}}
   if(error||!rec){infoScreen('Card not found','Please check your LYNQ card link and try again.');return}
   curVerified=rec.verified||'';curHandle=rec.handle||'';curRef=rec.ref||'';
-  if(rec.disabled&&!(session&&rec.user_id===session.user.id)&&!isStaff){infoScreen('Card disabled','The owner has turned off this LYNQ card.');return}
+  if(rec.disabled&&!(session&&rec.user_id===session.user.id)&&!isStaff){infoScreen('Card locked','The owner has locked this LYNQ card.');return}
   if(!rec.user_id&&!isStaff&&!new URLSearchParams(location.search).get('nt'))supabaseClient.rpc('mark_card_seen',{p_uid:uid}).then(()=>{},()=>{});
   if(!rec.user_id&&!session){claimScreen(uid);if(!termsOk())openLegal('terms',true);return}
 
@@ -118,9 +118,9 @@ async function init(){
   $('goMineBtn').onclick=$('mGoMine').onclick=()=>{pops();if(myUid)location.href=location.pathname+'?card='+encodeURIComponent(myUid)};
   $('mSaveThis').onclick=()=>{pops();saveLynqContact(true)};
   $('mSignIn').onclick=()=>{pops();const a=$('signInLink');if(a)a.click()};
+  $('mModes').onclick=()=>{pops();openModes()};
   $('mSettings').onclick=()=>{pops();openSettings()};$('setClose').onclick=closeSettings;$('setOv').onclick=e=>{if(e.target===$('setOv'))closeSettings()};
-  $('setInstall').onclick=()=>{closeSettings();installApp()};$('setTour').onclick=()=>{closeSettings();startTour()};
-  $('setDelProfile').onclick=()=>{closeSettings();deleteMyProfile()};$('setDelAccount').onclick=()=>{closeSettings();deleteMyAccount()};
+  $('setDelAccount').onclick=()=>{closeSettings();deleteMyAccount()};
   $('mCards').onclick=()=>{pops();openMyCards()};$('mStats').onclick=()=>{pops();openStats()};
   $('mInstall').onclick=()=>{pops();installApp()};$('mAdmin').onclick=()=>{location.href='admin.html'};
   $('saveHandleBtn').onclick=saveHandle;
@@ -214,7 +214,7 @@ async function init(){
   $('tcSkip').onclick=endTour;
   $('mQr').onclick=()=>{pops();openQr()};$('mCommunity').onclick=()=>{pops();window.open(COMMUNITY_URL,'_blank','noopener')};$('mRef').onclick=()=>{pops();showReferral()};
   $('bizTpl').addEventListener('click',e=>{const x=e.target.closest('button[data-t]');if(x)applyBizTpl(x.dataset.t)});
-  $('bellBtn').onclick=openNotifs;$('reportBtn').onclick=openReport;$('mReport').onclick=()=>{pops();openReport()};$('rpSend').onclick=sendReport;
+  $('bellBtn').onclick=openNotifs;$('reportBtn').onclick=openReport;$('rpSend').onclick=sendReport;
   $('rpImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)compressImage(f,1000,.7,u=>{rpFile=u;$('rpImgTxt').textContent='Image attached'})});
   setInterval(()=>{if(document.visibilityState==='visible')loadNotifs()},60000);
   $('mTour').onclick=()=>{pops();editing=true;$('inboxPanel').classList.add('hidden');render();setTimeout(startTour,300)};

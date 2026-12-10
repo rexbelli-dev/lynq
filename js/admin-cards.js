@@ -1,18 +1,27 @@
 /* js/admin-cards.js
    Cards, Users, Generate cards, Activity log pages. */
 
+/* card designs: one short id per card (d1..d6 or custom). The dropdown choices come from the shop's design list. */
+let DES=null;
+async function designOpts(){if(DES)return DES;const r=await sb.rpc('admin_design_options');DES=(r&&r.data)||[];return DES}
+const desName=id=>((DES||[]).find(x=>x.id===id)||{name:id}).name;
+const desSel=(cur,attrs)=>`<select ${attrs}${/style=/.test(attrs)?'':' style="width:auto;max-width:100%"'}><option value="">No design</option>${(DES||[]).map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
 LOADERS.cards=()=>{const p=$('p-cards');if(!p.dataset.ready){p.dataset.ready=1;p.innerHTML=pageHead('Cards','Search, open, block or reset a card')+
   `<div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search serial or owner email" aria-label="Search cards" style="flex:1;min-width:200px"><button class="btn pri" id="qGo">Search</button></div><div id="cards" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>`;
   $('qGo').onclick=loadCards;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')loadCards()})}loadCards()};
 async function loadCards(){
   const{data,error}=await sb.rpc('admin_cards',{p_search:$('q').value.trim(),p_limit:60});
   if(error||!data){$('cards').innerHTML='<div class="empty">Could not load.</div>';return}
+  await designOpts();
+  const dm=data.length?((await sb.rpc('admin_card_designs',{p_uids:data.map(c=>c.nfc_uid)})).data||{}):{};
   $('cards').innerHTML=data.length?data.map(c=>`<div class="card" style="margin:0"><div class="row sp"><code>${esc(c.nfc_uid)}</code><span>${c.claimed?'<span class="chip g">Claimed</span>':'<span class="chip">Unclaimed</span>'} ${c.disabled?'<span class="chip r">Blocked</span>':''}</span></div>
   <div class="mut sm" style="margin:6px 0 10px">${c.claimed?esc(c.owner_email||'')+(c.owner_name?' · '+esc(c.owner_name):''):'Not claimed yet'} · ${num(c.taps)} taps</div>
+  <div class="row" style="margin-bottom:8px"><span class="mut sm">Design</span>${desSel(dm[c.nfc_uid],`data-a="design" data-u="${esc(c.nfc_uid)}" aria-label="Design of ${esc(c.nfc_uid)}"`)}</div>
   <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="${BASE}?card=${encodeURIComponent(c.nfc_uid)}&nt=1">Open</a>
   <button class="btn sm" data-a="dis" data-u="${esc(c.nfc_uid)}" data-v="${!c.disabled}">${c.disabled?'Unblock':'Block'}</button>
   ${c.claimed?`<button class="btn sm dng" data-a="reset" data-u="${esc(c.nfc_uid)}">Reset</button>`:''}</div></div>`).join(''):'<div class="empty">No cards found.</div>';
 }
+$('p-cards').addEventListener('change',async e=>{const s=e.target.closest('select[data-a="design"]');if(!s)return;await rpc('admin_set_card_design',{p_uids:[s.dataset.u],p_design:s.value},'Design saved')});
 $('p-cards').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const u=b.dataset.u;
   if(b.dataset.a==='dis'){await rpc('set_card_disabled',{p_uid:u,p_disabled:b.dataset.v==='true'},b.dataset.v==='true'?'Card blocked':'Card unblocked')}
@@ -37,6 +46,8 @@ LOADERS.stock=async()=>{const p=$('p-stock');
   const{data,error}=await sb.rpc('admin_stock',{p_stock:STK.tab,p_search:$('stkQ').value.trim(),p_limit:2000});
   if(error||!data){$('stkList').innerHTML='<div class="empty">Could not load. Run sql/6-card-inventory.sql and sql/7-card-inventory-v2.sql in the Supabase SQL Editor first.</div>';return}
   STK.rows=data.rows||[];STK.counts=data.counts||STK.counts;STK.plans={};
+  await designOpts();STK.designs={};
+  if(STK.rows.length){const dr=await sb.rpc('admin_card_designs',{p_uids:STK.rows.map(r=>r.uid)});if(dr.data)STK.designs=dr.data}
   if(isFounder()&&STK.rows.length){const pr=await sb.rpc('admin_card_plans',{p_uids:STK.rows.map(r=>r.uid)});if(pr.data)STK.plans=pr.data}
   drawStk();
 };
@@ -49,17 +60,20 @@ function drawStk(){
      ${opened?`<button class="btn" data-k="opened">Select opened links (${num(opened)})</button>`:''}
      <button class="btn pri" data-k="csv">${ic('download')}Download CSV ${n?'('+num(n)+' selected)':'(all '+num(L.length)+' shown)'}</button>
      ${isFounder()?`<button class="btn" data-k="plan"${n?'':' disabled'}>Set plan on ${n?num(n):''} selected</button>`:''}
+     <button class="btn" data-k="design"${n?'':' disabled'}>Set design on ${n?num(n):''} selected</button>
      <button class="btn" data-k="made"${n?'':' disabled'}>Mark ${n?num(n):''} as made</button>`:
     `<button class="btn" data-k="all">${n===L.length?'Clear selection':'Select all'}</button>
      ${isFounder()?`<button class="btn" data-k="plan"${n?'':' disabled'}>Set plan on ${n?num(n):''} selected</button>`:''}
+     <button class="btn" data-k="design"${n?'':' disabled'}>Set design on ${n?num(n):''} selected</button>
      <button class="btn" data-k="back"${n?'':' disabled'}>Move ${n?num(n):''} back to unused</button>`);
   const note=u?'These links exist in the system but are not marked as written to a card. "Opened" means someone opened the link (usually you, testing a chip). Write the links to chips, then mark them as made so they are never used twice.':t==='made'?'These links are already on physical cards and waiting for a customer. Do not write them to another card. When a customer claims one, it moves to Claimed cards (sold) by itself.':'These cards were claimed by customers. They moved here automatically.';
   $('stkList').innerHTML=L.length?`<div class="card"><div class="mut sm" style="margin-bottom:8px">${note}${L.length>=2000?' Showing the first 2,000.':''}</div>
     <div class="rows">${L.map(r=>{
-      const chips=t==='sold'?`<span class="chip g">Claimed</span> <span class="chip p">Linked</span>${r.disabled?' <span class="chip r">Blocked</span>':''}${pc}`
-        :u?`${pc}<span class="chip y">Unused</span>${r.first_seen_at?` <span class="chip p" title="First opened ${esc(dstr((r.first_seen_at||'').slice(0,10)))}">Opened</span>`:''}`
-        :`<span class="chip">In stock</span>${pc}${r.disabled?' <span class="chip r">Blocked</span>':''}`;
       const pc=STK.plans&&STK.plans[r.uid]?` <span class="chip p" title="The buyer's account gets this plan when the card is claimed">${esc((PLANS.find(x=>x[0]===STK.plans[r.uid])||[0,STK.plans[r.uid]])[1])} card</span>`:'';
+      const dz=STK.designs&&STK.designs[r.uid]?` <span class="chip" title="Card design">${esc(desName(STK.designs[r.uid]))}</span>`:'';
+      const chips=t==='sold'?`<span class="chip g">Claimed</span> <span class="chip p">Linked</span>${r.disabled?' <span class="chip r">Blocked</span>':''}${dz}${pc}`
+        :u?`${dz}${pc} <span class="chip y">Unused</span>${r.first_seen_at?` <span class="chip p" title="First opened ${esc(dstr((r.first_seen_at||'').slice(0,10)))}">Opened</span>`:''}`
+        :`<span class="chip">In stock</span>${dz}${pc}${r.disabled?' <span class="chip r">Blocked</span>':''}`;
       const sub=t==='sold'?esc(r.owner_email||''):dstr((r.created_at||'').slice(0,10));
       return t==='sold'
         ?`<div class="rr" style="grid-template-columns:1fr auto auto"><div style="min-width:0"><code>${esc(r.uid)}</code> <span class="mut sm" style="overflow-wrap:anywhere">${sub}</span></div><span>${chips}</span><a class="btn sm" target="_blank" rel="noopener" href="${BASE}?card=${encodeURIComponent(r.uid)}&nt=1">Open</a></div>`
@@ -78,6 +92,15 @@ async function stkClick(e){
     o.addEventListener('click',async ev=>{const x=ev.target.closest('[data-x]');if(!x)return;
       if(x.dataset.x==='1'){const pl=$('cpPlan').value;const r=await rpc('admin_set_card_plan',{p_uids:ids,p_plan:pl},null);o.remove();
         if(!r.error){toast(num(r.data.updated)+' card'+(r.data.updated===1?'':'s')+' set'+(r.data.skipped?' · '+num(r.data.skipped)+' skipped (already claimed)':''));STK.sel.clear();LOADERS.stock()}}else o.remove()});
+    return;
+  }
+  if(k==='design'){
+    if(!STK.sel.size)return;
+    const o=modal(`<h2>Set the design on ${num(ids.length)} card${ids.length>1?'s':''}</h2><p class="mut">This is just a label so you and the owner can see which printed design the code is. Pick No design to clear it.</p>
+      ${desSel('', 'id="cdDes" style="width:100%"')}<div class="acts"><button class="btn" data-x="0">Cancel</button><button class="btn pri" data-x="1">Set design</button></div>`);
+    o.addEventListener('click',async ev=>{const x=ev.target.closest('[data-x]');if(!x)return;
+      if(x.dataset.x==='1'){const d=$('cdDes').value;const r=await rpc('admin_set_card_design',{p_uids:ids,p_design:d},null);o.remove();
+        if(!r.error){toast(num(r.data)+' card'+(r.data===1?'':'s')+' updated');STK.sel.clear();LOADERS.stock()}}else o.remove()});
     return;
   }
   if(k==='csv'){
