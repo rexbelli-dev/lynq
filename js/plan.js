@@ -13,6 +13,9 @@
 .eduroadmap-box,html[data-theme] .eduroadmap-box{border:0!important;box-shadow:none!important}
 .pl-wrap{position:relative}
 #plsOv.open{visibility:visible!important}
+#plsOv{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(6,4,10,.82)}
+#plsOv .dlg-box{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#1d1a24}
+.pl-rail{overscroll-behavior-x:contain;contain:layout paint}
 .pl-arr{display:none}
 @media(hover:hover) and (pointer:fine){
   .pl-arr{display:flex;position:absolute;top:0;bottom:10px;width:46px;z-index:2;align-items:center;border:0;padding:0;cursor:pointer;color:#fff;font-size:40px;line-height:1;font-family:inherit;opacity:.35;transition:opacity .2s;justify-content:center}
@@ -56,32 +59,28 @@
 /* ---------- plan sheet v2: swipeable tier cards ---------- */
 .pl-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 0;padding:6px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pl-rail::-webkit-scrollbar{display:none}
-.pl-c{--tc:#5eead4;--tg:rgba(94,234,212,.18);flex:0 0 84%;scroll-snap-align:center;position:relative;overflow:hidden;border-radius:26px;padding:18px 16px 16px;color:#fff;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,#1d3a4a,#101c25);display:flex;flex-direction:column}
-.pl-c.t-business{--tc:#fbbf24;--tg:rgba(251,191,36,.2);background:linear-gradient(160deg,#5a2b12,#25110a)}
-.pl-c.t-premium{--tc:#f9a8d4;--tg:rgba(249,168,212,.24);background:linear-gradient(155deg,#521a4f,#190a26 70%)}
-.pl-c::before{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,var(--tg),transparent 68%);pointer-events:none}
-.pl-c.t-premium::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);background-size:260% 100%;background-position:160% 0;animation:plshine 4.2s ease-in-out infinite;pointer-events:none}
-.pl-c.cur{box-shadow:0 0 0 2px var(--tc),0 18px 40px -22px var(--tc)}
-.pl-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pl-i{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--tg);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
-.pl-i svg{width:20px;height:20px;fill:none;stroke:var(--tc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pl-top em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14101a;background:var(--tc);padding:4px 9px;border-radius:99px}
-.pl-top em.dim{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
-.pl-c h4{margin:12px 0 0;font-size:24px;letter-spacing:-.02em;font-weight:800}
-.pl-tag{margin:2px 0 0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--tc);font-weight:700}
-.pl-p{display:flex;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
-.pl-p b{font-size:38px;line-height:1;letter-spacing:-.03em;font-weight:800}
-.pl-p span{font-size:12px;color:rgba(255,255,255,.62)}
-.pl-b{margin:8px 0 12px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.74)}
-.pl-c ul{list-style:none;margin:0 0 4px;padding:12px 0 0;border-top:1px dashed rgba(255,255,255,.18);display:grid;gap:9px}
-.pl-c li{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35}
-.pl-c li i{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;margin-top:0}
-.pl-c li i svg{width:11px;height:11px;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.pl-c li.on i{background:var(--tc)}.pl-c li.on i svg{stroke:#14101a}
-.pl-c li.off{color:rgba(255,255,255,.6)}.pl-c li.off i{border:1px dashed rgba(255,255,255,.35)}.pl-c li.off i svg{stroke:rgba(255,255,255,.55)}
-.pl-u{margin-top:10px;font-size:12px;color:rgba(255,255,255,.6);text-align:center}
-.pl-c .pl-up{margin-top:auto}
-.pl-c ul+.pl-up,.pl-c ul+.pl-u{margin-top:12px}
+.pl-c{--tc:#5eead4;flex:0 0 82%;scroll-snap-align:center;position:relative;border-radius:18px;padding:16px 16px 14px;color:#f3f1f6;background:#17151c;border:1px solid rgba(255,255,255,.1);border-top:4px solid var(--tc);display:flex;flex-direction:column;contain:layout paint;transform:translateZ(0);will-change:transform}
+.pl-c.t-business{--tc:#f2b84b}
+.pl-c.t-premium{--tc:#f08fc0}
+.pl-c.cur{border-color:var(--tc);border-top-color:var(--tc)}
+.pl-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pl-hd h4{padding-top:4px}
+.pl-c h4{margin:0;font-size:22px;letter-spacing:-.01em;font-weight:800;color:#fff}
+.pl-tag{margin:2px 0 0;font-size:12px;line-height:1.35;color:rgba(255,255,255,.58)}
+.pl-p{text-align:right;flex:none}
+.pl-p b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em;font-weight:800;color:var(--tc)}
+.pl-p span{display:block;margin-top:4px;font-size:10.5px;color:rgba(255,255,255,.5)}
+.pl-here{align-self:flex-start;margin:10px 0 0;font-size:11px;font-weight:700;color:var(--tc);border:1px solid var(--tc);border-radius:6px;padding:2px 7px}
+.pl-spec{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.1)}
+.pl-spec li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px;line-height:1.3}
+.pl-spec li span{color:rgba(255,255,255,.86)}
+.pl-spec li em{font-style:normal;font-weight:700;color:#fff;white-space:nowrap}
+.pl-spec li.no span{color:rgba(255,255,255,.38)}
+.pl-spec li.no em{color:rgba(255,255,255,.3);font-weight:400}
+.pl-spec li.big em{font-size:15px;color:var(--tc)}
+.pl-spec svg{width:16px;height:16px;fill:none;stroke:var(--tc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.pl-c .pl-up{margin-top:14px}
+.pl-u{margin-top:14px;font-size:12px;color:rgba(255,255,255,.55);text-align:center}
 .pl-dots{display:flex;gap:6px;justify-content:center;margin:2px 0 4px}
 .pl-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .25s,background .25s}
 .pl-dots i.on{width:18px;background:#fff}
@@ -114,20 +113,30 @@
 `;document.head.appendChild(s)})();
 let PLAN=null;
 const planOk=f=>!PLAN||PLAN[f]!==false;
-const planLinks=()=>PLAN&&PLAN.max_links>0?PLAN.max_links:Infinity;
+const planLinks=()=>PLAN&&PLAN.max_links>0&&PLAN.max_links<1000?PLAN.max_links:Infinity;
 
 const PLAN_ORDER=['student_pro','business','premium'];
 const PLAN_NAME={student_pro:'Basic',business:'Business',premium:'Premium'};
 const PLAN_ICON={student_pro:'user',business:'store',premium:'crown'};
 /* Wording of the plan sheet. 'adds' = what that plan unlocks on top of the one before it. */
 const PLAN_INFO={
- student_pro:{price:'\u20B1250',priceNote:'Card included. No extra cost.',tag:'For students and young professionals',best:'A complete profile for students and young professionals who want one tap to share who they are.',
-  adds:['Up to 8 links','Education roadmap and work experience','All preset and special themes','Your own QR code and share link','Visitor notes and shared contacts inbox','Referral code']},
- business:{price:'\u20B1350',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses',best:'For salons, cafes, online sellers, freelancers and small businesses that want customers to book or order.',
-  adds:['Up to 15 links','Business mode: list services and products with prices','Up to 3 pictures displayed on your profile','Book now or Order now button and a status badge','Analytics: taps and most-clicked links','Business badge on your profile']},
- premium:{price:'\u20B1450',priceNote:'Card + Premium plan',tag:'For professionals, creators and teams',best:'For professionals, creators and growing brands who want everything and the most room to stand out.',
-  adds:['Up to 30 links','Custom color theme: pick any color you like','Premium badge on your profile','Everything in Business']}
+ student_pro:{price:'₱250',priceNote:'Card included',tag:'For students and young professionals'},
+ business:{price:'₱350',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses'},
+ premium:{price:'₱450',priceNote:'Card + Premium plan',tag:'For professionals, creators and brands'}
 };
+/* one row per feature; the three values are Basic, Business, Premium. true = included, false = not included, text = shown as is */
+const PLAN_ROWS=[
+ ['Links on your profile',['3','6','Unlimited'],1],
+ ['Preset and special themes',[true,true,true]],
+ ['Education and work',[true,true,true]],
+ ['Your QR code and share link',[true,true,true]],
+ ['Contact inbox and referral code',[true,true,true]],
+ ['Business mode with prices and photos',[false,true,true]],
+ ['Book or Order button',[false,true,true]],
+ ['Analytics: taps and clicked links',[false,true,true]],
+ ['Any custom color',[false,false,true]],
+ ['Badge on your profile',[false,'Business','Premium']]
+];
 const planSvg=n=>uiIcon(n);
 
 async function loadPlan(){
@@ -137,7 +146,6 @@ async function loadPlan(){
   /* match what the database will keep when this profile is saved */
   if(!planOk('biz')){delete state.biz;state.photos=[]}
   if(!planOk('custom_theme')&&state.themeKey==='custom'){state.themeKey='clean-light';localStorage.setItem('lynq_theme_key','clean-light')}
-  if(Array.isArray(state.links)&&state.links.length>planLinks())state.links=state.links.slice(0,planLinks());
   applyPlan();render();loadPlanReqs();
 }
 function applyPlan(){
@@ -161,11 +169,14 @@ function drawPlanPill(){
 
 function plReset(){const b=$('plsBox'),o=$('plsOv');b.style.transition=b.style.transform=b.style.opacity='';o.style.transition='';o.style.visibility='';o.classList.remove('min')}
 function plNav(d){const r=$('plRail');if(!r)return;const c=r.children[0].offsetWidth+12;r.scrollBy({left:d*c,behavior:'smooth'})}
+let plRaf=0,plCache=null;
 function plDots(){
-  const r=$('plRail');if(!r)return;let best=0,d=1e9;[...r.children].forEach((c,i)=>{const x=Math.abs(c.offsetLeft+c.offsetWidth/2-(r.scrollLeft+r.clientWidth/2));if(x<d){d=x;best=i}});
-  [...$('plDots').children].forEach((e,i)=>e.classList.toggle('on',i===best));
+  plRaf=0;const r=$('plRail');if(!r)return;
+  const w=r.children[0].offsetWidth+12,best=Math.max(0,Math.min(r.children.length-1,Math.round(r.scrollLeft/w)));
+  if(plCache!==best){plCache=best;[...$('plDots').children].forEach((e,i)=>e.classList.toggle('on',i===best))}
   const L=$('plPrev'),R=$('plNext');if(L)L.classList.toggle('off',r.scrollLeft<8);if(R)R.classList.toggle('off',r.scrollLeft>r.scrollWidth-r.clientWidth-8);
 }
+const plDotsSoon=()=>{if(!plRaf)plRaf=requestAnimationFrame(plDots)};
 function openPlanSheet(o){
   o=o||{};if(!PLAN)return;
   plReset();
@@ -175,10 +186,12 @@ function openPlanSheet(o){
     :`<div class="pl-ic">${planSvg(PLAN_ICON[cur])}</div><h3>Your plan: ${PLAN_NAME[cur]}</h3><p class="pl-lead">Here is what each plan includes and what it unlocks.</p>`;
   const cards=PLAN_ORDER.map((k,i)=>{
     const I=PLAN_INFO[k],on=i<=ci,diff=PLAN_PRICE[k]-PLAN_PRICE[cur];
-    return `<article class="pl-c t-${k}${k===cur?' cur':''}" data-k="${k}"><div class="pl-top"><span class="pl-i">${planSvg(PLAN_ICON[k])}</span>${k===cur?'<em>You are here</em>':on?'<em class="dim">Included</em>':''}</div>`
-      +`<h4>${PLAN_NAME[k]}</h4><p class="pl-tag">${esc(I.tag)}</p>`
-      +`<div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div><p class="pl-b">${esc(I.best)}</p>`
-      +`<ul>${I.adds.map(f=>`<li class="${on?'on':'off'}"><i>${planSvg(on?'check':'lock')}</i><span>${esc(f)}</span></li>`).join('')}</ul>`
+    const rows=PLAN_ROWS.map(r=>{const v=r[1][i],big=r[2]?' big':'';
+      return v===false?`<li class="no"><span>${esc(r[0])}</span><em>—</em></li>`
+        :`<li class="${big.trim()}"><span>${esc(r[0])}</span>${v===true?`<em>${planSvg('check')}</em>`:`<em>${esc(v)}</em>`}</li>`}).join('');
+    return `<article class="pl-c t-${k}${k===cur?' cur':''}" data-k="${k}"><div class="pl-hd"><h4>${PLAN_NAME[k]}</h4><div class="pl-p"><b>${I.price}</b><span>${esc(I.priceNote)}</span></div></div><p class="pl-tag">${esc(I.tag)}</p>`
+      +(k===cur?'<span class="pl-here">Your plan</span>':'')
+      +`<ul class="pl-spec">${rows}</ul>`
       +(on?'':(pendingPlanReq()?`<div class="pl-u">Request in progress</div>`:`<button class="gbtn primary pl-up" data-up="${k}" type="button">Upgrade for ${planPeso(diff)} more</button>`))+`</article>`;
   }).join('');
   const dots=PLAN_ORDER.map((k,i)=>`<i class="${i===ci?'on':''}"></i>`).join('');
@@ -190,7 +203,7 @@ function openPlanSheet(o){
   $('plsBox').scrollTop=0;
   const rail=$('plRail'),tgt=rail.children[Math.min(ci+(o.welcome?0:1),PLAN_ORDER.length-1)];
   $('plsOv').classList.add('open');requestAnimationFrame(()=>{rail.scrollLeft=tgt.offsetLeft-(rail.clientWidth-tgt.offsetWidth)/2;plDots()});
-  rail.addEventListener('scroll',plDots,{passive:true});$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
+  plCache=null;rail.addEventListener('scroll',plDotsSoon,{passive:true});$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
 }
 /* what a visitor sees when they tap a Business / Premium badge */
 function openVisitorPlan(k){
@@ -245,8 +258,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlanSheet();els
 /* shown when the owner tries to add more links than their plan allows */
 async function planLimitNudge(){
   const next=PLAN&&PLAN.plan==='student_pro'?'Business':PLAN&&PLAN.plan==='business'?'Premium':'';
-  const more=next==='Business'?15:next==='Premium'?30:0;
-  const text='Your '+PLAN_NAME[PLAN.plan]+' plan allows up to '+planLinks()+' links. Remove one to add another.'+(next?' '+next+' allows up to '+more+'.':'');
+  const more=next==='Business'?'6 links':next==='Premium'?'unlimited links':'';
+  const text='Your '+PLAN_NAME[PLAN.plan]+' plan allows up to '+planLinks()+' links. Remove one to add another.'+(next?' '+next+' gives you '+more+'.':'');
   if(!next){lynqAlert(text,'Link limit reached');return}
   const pr=pendingPlanReq();
   if(pr){lynqAlert(text+' Your request '+pr.ticket_no+' is being checked.','Link limit reached');return}

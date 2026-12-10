@@ -15,32 +15,45 @@ const TOUR=[
  {bar:1,t:'Save & publish',x:'Nothing goes live until you press this. Do it when you are finished.'},
  {t:'You are all set!',x:'Open the menu (top right) any time for My cards, Analytics and more. You can replay this tour from the menu under Tutorial.'}
 ];
-let tourI=-1,tourTimer=null;
+let tourI=-1,tourRaf=0,tourEl=null,tourLast='',tourGlide=0;
 function tourTarget(st){
   if(st.bar)return document.querySelector('.actionbar');
   if(st.s==null)return null;
   const sec=document.querySelectorAll('#editPanel > details.sec')[st.s];
   return sec?sec.querySelector('summary'):null;
 }
+/* the dark layer is four plain rectangles around the target, so moving the highlight never repaints a giant shadow */
+function tourPlace(r){
+  const spot=$('tourSpot'),W=innerWidth,H=innerHeight,set=(id,l,t,w,h)=>{const s=$(id).style;s.left=l+'px';s.top=t+'px';s.width=Math.max(0,w)+'px';s.height=Math.max(0,h)+'px'};
+  if(!r){set('tdT',0,0,W,H);set('tdB',0,0,0,0);set('tdL',0,0,0,0);set('tdR',0,0,0,0);spot.className='none';tourLast='';return}
+  const x=Math.max(0,Math.round(r.left-6)),y=Math.max(0,Math.round(r.top-6)),w=Math.round(r.width+12),h=Math.round(r.height+12),k=x+','+y+','+w+','+h;
+  spot.className='';if(k===tourLast)return;tourLast=k;
+  set('tdT',0,0,W,y);set('tdB',0,y+h,W,H-y-h);set('tdL',0,y,x,h);set('tdR',x+w,y,W-x-w,h);
+  spot.style.left=x+'px';spot.style.top=y+'px';spot.style.width=w+'px';spot.style.height=h+'px';
+}
+function tourTrack(){
+  tourRaf=0;if(tourI<0||!tourEl)return;
+  const r=tourEl.getBoundingClientRect();tourPlace(r);
+  const c=$('tourCard'),low=r.top+r.height/2>innerHeight*.5,cls=low?'top':'bottom';if(c.className!==cls)c.className=cls;
+  tourRaf=requestAnimationFrame(tourTrack);
+}
 function showTour(i,dir){
   if(TOUR[i]&&TOUR[i].p&&!planOk(TOUR[i].p))return showTour(i+(dir||1),dir);
-  tourI=i;const st=TOUR[i],el=tourTarget(st),card=$('tourCard'),spot=$('tourSpot');
-  clearInterval(tourTimer);
+  tourI=i;const st=TOUR[i],el=tourTarget(st),card=$('tourCard'),tour=$('tour');
+  cancelAnimationFrame(tourRaf);clearTimeout(tourGlide);tourEl=el;
   const tx=(TOURX[LANG]||[])[i];
   $('tcStep').textContent=`${T('step')} ${i+1} ${T('of')} ${TOUR.length}`;$('tcTitle').textContent=tx?tx[0]:st.t;$('tcText').textContent=tx?tx[1]:st.x;$('tcSkip').textContent=T('skip');$('tcBack').textContent=T('back');
   $('tcBack').classList.toggle('hidden',i===0);$('tcNext').textContent=i===TOUR.length-1?T('done'):T('next');
-  if(!el){spot.className='none';spot.style.cssText='';card.className='mid';return}
-  spot.className='';card.className='bottom';
-  el.scrollIntoView({block:'center',behavior:'smooth'});
-  tourTimer=setInterval(()=>{
-    const r=el.getBoundingClientRect();
-    spot.style.left=(r.left-6)+'px';spot.style.top=(r.top-6)+'px';spot.style.width=(r.width+12)+'px';spot.style.height=(r.height+12)+'px';
-    card.className=(r.top+r.height/2>innerHeight*.5)?'top':'bottom';
-  },120);
+  tour.classList.add('glide');tourGlide=setTimeout(()=>tour.classList.remove('glide'),320);
+  if(!el){tourPlace(null);card.className='mid';return}
+  /* jump to the section first, then glide the highlight to it: no waiting for a slow scroll */
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  const r=el.getBoundingClientRect();card.className=(r.top+r.height/2>innerHeight*.5)?'top':'bottom';
+  tourLast='';tourPlace(r);tourRaf=requestAnimationFrame(tourTrack);
 }
 function startTour(){if(!editing)return;$('tour').classList.remove('hidden');showTour(0)}
 function endTour(){
-  clearInterval(tourTimer);$('tour').classList.add('hidden');tourI=-1;
+  cancelAnimationFrame(tourRaf);clearTimeout(tourGlide);tourEl=null;$('tour').classList.add('hidden');tourI=-1;
   state.tourDone=true;try{localStorage.setItem('lynq_tour','1')}catch(_e){}
   if(isOwner)persist();
 }
@@ -51,7 +64,7 @@ function buildMenu(){
   const signed=!!curSession;
   $('mSignIn').classList.toggle('hidden',signed||!$('signInLink'));
   $('mSaveThis').classList.toggle('hidden',isOwner||!currentCardUid);
-  $('mOwner').classList.toggle('hidden',!(signed&&hasAccount));
+  $('setAcct').classList.toggle('hidden',!(signed&&hasAccount));$('setTour').classList.toggle('hidden',!isOwner);
   const go=signed&&hasAccount&&!!myUid&&!isOwner;
   $('mGoMine').classList.toggle('hidden',!go);$('goMineBtn').classList.toggle('hidden',!go);
   $('mTour').classList.toggle('hidden',!isOwner);
@@ -61,11 +74,11 @@ function buildMenu(){
    gl.classList.toggle('hidden',!g);
    if(g)gl.href=GET_LYNQ_URL+(curRef?(GET_LYNQ_URL.includes('?')?'&':'?')+'ref='+encodeURIComponent(curRef):'')}
   $('mReport').classList.toggle('hidden',!(signed&&hasAccount));
-  $('bellBtn').classList.toggle('hidden',!(signed&&hasAccount));
+  $('bellBtn').classList.toggle('hidden',!(signed&&hasAccount));$('reportBtn').classList.toggle('hidden',!(signed&&hasAccount&&isOwner));
   if(signed&&hasAccount&&!notifLoaded){notifLoaded=true;loadNotifs()}
   $('mCards').classList.toggle('hidden',!(signed&&hasAccount));
   $('mStats').classList.toggle('hidden',!(signed&&hasAccount&&(isOwner||!!myUid)));
-  $('mInstall').classList.toggle('hidden',!!standalone());
+  {const inst=!standalone();$('mInstall').classList.toggle('hidden',!inst);$('setInstall').classList.toggle('hidden',!inst)}
   $('mAdmin').classList.toggle('hidden',!isStaff);
 }
 let scVisitor=false,scSent=false;const SC_T='Share your contact with the profile owner';

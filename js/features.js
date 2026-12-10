@@ -37,10 +37,17 @@ async function openStats(){
 let deferredPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('appinstalled',()=>{deferredPrompt=null;try{buildMenu()}catch(_e){}});
 async function installApp(){
-  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;return}
-  await lynqAlert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'Tap the Share button in Safari, then choose "Add to Home Screen".':'Open your browser menu (the three dots) and choose "Install app" or "Add to Home screen".','Add to Home Screen');
+  if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;p.prompt();try{await p.userChoice}catch(_e){}return}
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inApp=/FBAN|FBAV|Instagram|Messenger|Line\/|TikTok/i.test(ua);
+  const text=inApp?'You opened LYNQ inside another app. Open this page in Chrome or Safari first, then choose Install LYNQ app again.'
+    :ios?'Tap the Share button at the bottom of Safari, then choose Add to Home Screen.'
+    :'Open your browser menu (the three dots) and choose Install app or Add to Home screen.';
+  await lynqAlert(text,'Install LYNQ app');
 }
+function openSettings(){const o=$('setOv');o.classList.add('open');o.setAttribute('aria-hidden','false')}
+function closeSettings(){const o=$('setOv');o.classList.remove('open');o.setAttribute('aria-hidden','true')}
 
 /* ---------- notifications (bell) + reports to LYNQ ---------- */
 let notifs=[],anns=[],notifLoaded=false,rpFile=null;
