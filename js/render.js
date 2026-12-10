@@ -75,7 +75,7 @@ function render(){
   if(state.email)ch+=`<a class="contact-btn" data-trk="email" href="mailto:${esc(state.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> Email</a>`;
   if(state.qrImage)ch+=`<a class="contact-btn" id="openQrModalBtn" data-trk="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/></svg> ${esc(state.qrName||'QR')}</a>`;
   $('contactRow').innerHTML=ch;
-  if($('saveContactBtn'))$('saveContactBtn').onclick=downloadVCard;
+  if($('saveContactBtn')){$('saveContactBtn').onclick=downloadVCard;prepVCardPhoto()}
   if($('openQrModalBtn'))$('openQrModalBtn').onclick=()=>{$('modalQrTitle').textContent=state.qrName||'Payment QR';$('modalQrImg').src=state.qrImage;$('qrModal').classList.add('open')};
 
   const wl=$('workLocationEl');

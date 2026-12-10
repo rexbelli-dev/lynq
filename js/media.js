@@ -2,12 +2,33 @@
    Save-contact file, website logos, photo cropper, gallery.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- vCard ---------- */
-async function downloadVCard(){
+/* The profile photo is loaded ahead of time so that pressing Save can start the download right away. */
+const VC_PHOTO={src:'',b64:''};
+async function prepVCardPhoto(){
+  const u=state.avatar;if(!u||VC_PHOTO.src===u)return;
+  VC_PHOTO.src=u;VC_PHOTO.b64='';
+  try{const bl=await (await fetch(u)).blob();VC_PHOTO.b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(bl)})}catch(_e){}
+}
+/* Android (Chrome / Samsung Internet): open the phone's own "Add contact" screen with the details already filled in.
+   A downloaded .vcf file would make people find it in their downloads first. The photo cannot be passed this way. */
+function vcAndroidIntent(){
+  const w=(state.work||[])[0],e=encodeURIComponent,x=[];
+  const add=(k,v)=>{if(v)x.push('S.'+k+'='+e(String(v).slice(0,400)))};
+  add('name',state.name||'Contact');add('phone',state.phone);add('email',state.email);
+  add('company',w&&w.company);add('job_title',w&&w.role);
+  add('notes',[state.bio&&state.bio!==DEFAULT_STATE.bio?state.bio:'',shareUrl()].filter(Boolean).join('\n'));
+  return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'+x.join(';')+';end';
+}
+const vcUseAndroid=()=>{const u=navigator.userAgent;return /Android/i.test(u)&&/Chrome|SamsungBrowser/i.test(u)&&!/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok/i.test(u)};
+function downloadVCard(){
   const lynqSave=saveLynqContact(false).catch(()=>'error');   // signed-in LYNQ users: also keep it in their LYNQ contacts
+  lynqSave.then(r=>{
+    if(r==='ok')lynqToast('Saved to your phone and your LYNQ contacts');
+    else if(r==='error')lynqToast('Saved to your phone, but not to your LYNQ contacts. Please try again.',true)});
+  if(vcUseAndroid()){location.href=vcAndroidIntent();return}
   const name=state.name||'Contact',parts=name.trim().split(' '),last=parts.length>1?parts.pop():'',first=parts.join(' ');
   const w=(state.work||[])[0],fold=l=>l.replace(/(.{74})(?=.)/g,'$1\r\n ');
-  let photo='';
-  if(state.avatar){try{const bl=await (await fetch(state.avatar)).blob();photo=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(bl)})}catch(_e){}}
+  const photo=(VC_PHOTO.src===state.avatar)?VC_PHOTO.b64:'';   // pre-loaded, so nothing is awaited before the download (iOS asks "allow download?" if it is)
   const L=['BEGIN:VCARD','VERSION:3.0',`N:${last};${first};;;`,`FN:${name}`,
     w&&w.company?`ORG:${w.company}`:'',w&&w.role?`TITLE:${w.role}`:'',
     state.workCityCountry?`ADR;TYPE=WORK:;;;${state.workCityCountry};;;`:'',
@@ -17,10 +38,7 @@ async function downloadVCard(){
     state.bio?`NOTE:${state.bio.replace(/\n/g,'\\n')}`:'',`URL;TYPE=LYNQ:${shareUrl()}`,'END:VCARD'].filter(Boolean).map(fold).join('\r\n');
   const url=URL.createObjectURL(new Blob([L],{type:'text/vcard;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=`${name.replace(/\s+/g,'_')}_contact.vcf`;
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  const r=await lynqSave;
-  if(r==='ok')lynqToast('Saved to your phone and your LYNQ contacts');
-  else if(r==='error')lynqToast('Saved to your phone, but not to your LYNQ contacts. Please try again.',true);
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);
 }
 
 /* Floating logo (bottom right of every profile).
