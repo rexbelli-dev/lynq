@@ -85,10 +85,10 @@ h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{backgr
 #bstack .hidden{display:none!important}
 #brandLink{align-self:flex-end;display:block;line-height:0;-webkit-tap-highlight-color:transparent}
 #brandLink:not([href]){pointer-events:none}
-#brandBadge{display:block;height:21px;width:auto;max-width:110px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
-#brandLink.pic #brandBadge{height:36px;max-width:150px;border-radius:10px;background:#fff;padding:5px 9px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
+#brandBadge{display:block;height:16px;width:auto;max-width:84px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
+#brandLink.pic #brandBadge{height:26px;max-width:112px;border-radius:8px;background:#fff;padding:4px 7px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
 /* transparent logo (no plate): a thin white halo keeps it readable on any background */
-#brandLink.glow #brandBadge{height:38px;max-width:150px;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 2px 6px rgba(0,0,0,.22))}
+#brandLink.glow #brandBadge{height:22px;max-width:92px;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 2px 6px rgba(0,0,0,.22))}
 body.editing #bstack{display:none}
 body.is-owner .wrap{padding-bottom:150px}
 body.sc-open .wrap{padding-bottom:290px}
@@ -142,3 +142,17 @@ body.is-visitor #bstack{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px
 #scBd.on{opacity:1;pointer-events:auto}
 body.sc-open .wrap{padding-bottom:120px}
 @media (prefers-reduced-motion:reduce){#scPanel{transition:none}}
+
+/* menu: eases in from the menu button, and out again */
+#menuPanel{transform-origin:top right}
+#menuPanel:not(.hidden):not(.out){animation:menuIn .22s cubic-bezier(.2,.9,.3,1) both}
+#menuPanel.out{animation:menuOut .16s ease-in both;pointer-events:none}
+#menuPanel:not(.hidden):not(.out) .mi{animation:miIn .26s ease both}
+#menuPanel:not(.hidden) .mi:nth-child(2){animation-delay:.02s}#menuPanel:not(.hidden) .mi:nth-child(3){animation-delay:.04s}#menuPanel:not(.hidden) .mi:nth-child(4){animation-delay:.06s}
+#menuPanel:not(.hidden) .mi:nth-child(5){animation-delay:.08s}#menuPanel:not(.hidden) .mi:nth-child(n+6){animation-delay:.1s}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes menuOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px) scale(.94)}}
+@keyframes miIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#menuBtn svg{transition:transform .25s cubic-bezier(.2,.9,.3,1)}
+#menuBtn.open svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){#menuPanel,#menuPanel .mi{animation:none!important}#menuBtn svg{transition:none}}
