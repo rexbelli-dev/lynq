@@ -2,11 +2,28 @@
    Saved contacts, popup dialogs, delete profile, business mode, share-link name.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- saved LYNQ contacts ---------- */
+/* A small note at the bottom of the screen (used by the Save button) */
+function lynqToast(msg,bad){
+  if(!document.getElementById('lqToastCss')){const st=document.createElement('style');st.id='lqToastCss';
+    st.textContent='#lqToast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:99999;max-width:min(88vw,360px);padding:11px 16px;border-radius:14px;background:rgba(20,20,26,.94);color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#lqToast.on{opacity:1;transform:translate(-50%,0)}#lqToast.bad{background:#8f1d28}';
+    document.head.appendChild(st)}
+  let t=document.getElementById('lqToast');if(!t){t=document.createElement('div');t.id='lqToast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=msg;t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(lynqToast.t);lynqToast.t=setTimeout(()=>t.classList.remove('on'),3800);
+}
+/* Returns 'ok', 'guest' (not signed in), 'skip' (your own card) or 'error' */
 async function saveLynqContact(manual){
-  if(isOwner||!currentCardUid)return;
-  if(!curSession){if(manual)lynqAlert('Sign in to keep LYNQ contacts.');return}
-  const{error}=await supabaseClient.from('saved_contacts').upsert({user_id:curSession.user.id,card_uid:currentCardUid,name:state.name});
-  if(manual)lynqAlert(error?'Could not save: '+error.message:'Saved to your LYNQ contacts.');
+  if(isOwner||!currentCardUid)return'skip';
+  if(!curSession){if(manual)lynqAlert('Sign in to keep LYNQ contacts.');return'guest'}
+  const uid=curSession.user.id,nm=state.name||'';
+  let err=null,res=await supabaseClient.rpc('save_lynq_contact',{p_uid:currentCardUid,p_name:nm});
+  if(res.error){   /* the database helper is not installed yet: use the plain save */
+    const u=await supabaseClient.from('saved_contacts').upsert({user_id:uid,card_uid:currentCardUid,name:nm});err=u.error}
+  else if(res.data===false){if(manual)lynqAlert('This is your own card.');return'skip'}
+  if(err){if(manual)lynqAlert('Could not save: '+err.message);return'error'}
+  /* keep the offline copy of the list in step */
+  const cur=lsGet('lynq_contacts_'+uid)||[];lsSet('lynq_contacts_'+uid,[{card_uid:currentCardUid,name:nm,created_at:new Date().toISOString()},...cur.filter(c=>c.card_uid!==currentCardUid)]);
+  if(manual)lynqAlert('Saved to your LYNQ contacts.');
+  return'ok';
 }
 /* Offline copy: signed-in account holders keep their LYNQ contacts (and each saved profile) on the phone */
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_e){return null}};

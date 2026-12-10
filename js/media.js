@@ -3,7 +3,7 @@
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- vCard ---------- */
 async function downloadVCard(){
-  saveLynqContact(false);
+  const lynqSave=saveLynqContact(false).catch(()=>'error');   // signed-in LYNQ users: also keep it in their LYNQ contacts
   const name=state.name||'Contact',parts=name.trim().split(' '),last=parts.length>1?parts.pop():'',first=parts.join(' ');
   const w=(state.work||[])[0],fold=l=>l.replace(/(.{74})(?=.)/g,'$1\r\n ');
   let photo='';
@@ -18,6 +18,9 @@ async function downloadVCard(){
   const url=URL.createObjectURL(new Blob([L],{type:'text/vcard;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=`${name.replace(/\s+/g,'_')}_contact.vcf`;
   document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  const r=await lynqSave;
+  if(r==='ok')lynqToast('Saved to your phone and your LYNQ contacts');
+  else if(r==='error')lynqToast('Saved to your phone, but not to your LYNQ contacts. Please try again.',true);
 }
 
 /* Floating logo (bottom right of every profile).
@@ -26,7 +29,7 @@ async function downloadVCard(){
 const LOCKED_BRANDS=['lynq-team','recon-tech','davao','zap-it'];
 let THEME_BADGES=(()=>{try{return JSON.parse(localStorage.getItem('lynq_theme_badges')||'{}')||{}}catch(_e){return {}}})();
 async function loadThemeBadges(){
-  try{const{data}=await supabaseClient.rpc('theme_badges');
+  try{const{data}=await adminClient.rpc('theme_badges');
     if(data&&typeof data==='object'&&!Array.isArray(data)){THEME_BADGES=data;try{localStorage.setItem('lynq_theme_badges',JSON.stringify(data))}catch(_e){}if(window._rendered)paintBadge()}}catch(_e){}
 }
 function darkBg(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)<110}
@@ -34,7 +37,7 @@ function brandFor(key,t){
   const B=t.brand;
   if(LOCKED_BRANDS.includes(key)&&B&&B.logo)return{src:B.badge||B.logo,href:B.href||'',plate:!!B.plate};
   const o=THEME_BADGES[key];
-  if(o&&o.logo_path)return{src:SUPABASE_URL+'/storage/v1/object/public/shop-media/'+o.logo_path,href:o.link_url||'',plate:o.plate!==false};
+  if(o&&o.logo_path)return{src:ADMIN_BASE+'/storage/v1/object/public/shop-media/'+o.logo_path,href:o.link_url||'',plate:o.plate!==false};
   return null;   // regular themes: no floating logo
 }
 function applyThemePreset(key){state.themeKey=key;localStorage.setItem('lynq_theme_key',key);render()}
