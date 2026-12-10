@@ -46,7 +46,6 @@
 <div class="cover" id="coverEl"><div class="ov"></div>
   <div class="cover-tools">
     <button id="shareBtn" aria-label="Share profile"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="share"></svg></button>
-    <button id="infoBtn" aria-label="Help guide"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="info"></svg></button>
     <button id="bellBtn" class="hidden" aria-label="Notifications"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="bell"></svg><i id="bellDot" class="hidden">0</i></button>
     <button id="reportBtn" class="hidden" aria-label="Report a problem" title="Report a problem"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="report"></svg></button>
   </div>
@@ -62,13 +61,13 @@
  <button class="mi hidden" id="mSaveThis"><svg viewBox="0 0 24 24" data-icon="bookmark"></svg>Save this profile to LYNQ contacts</button>
  <button class="mi hidden" id="mSignIn"><svg viewBox="0 0 24 24" data-icon="sign-in"></svg>Sign in</button>
  <button class="mi hidden" id="mTour"><svg viewBox="0 0 24 24" data-icon="help"></svg>Tutorial</button>
- <button class="mi" id="mQr"><svg viewBox="0 0 24 24" data-icon="grid"></svg>QR code</button>
  <button class="mi hidden" id="mRef"><svg viewBox="0 0 24 24" data-icon="gift"></svg>Referral code</button>
  <button class="mi hidden" id="mCommunity"><svg viewBox="0 0 24 24" data-icon="users"></svg>LYNQ Community</button>
  <button class="mi hidden" id="mModes"><svg viewBox="0 0 24 24" data-icon="swap"></svg><span>Two profiles</span></button>
  <button class="mi hidden" id="mCards"><svg viewBox="0 0 24 24" data-icon="card"></svg>My cards</button>
  <button class="mi hidden" data-plan="analytics" id="mStats"><svg viewBox="0 0 24 24" data-icon="chart"></svg>Analytics</button>
   <button class="mi hidden" id="mAdmin"><svg viewBox="0 0 24 24" data-icon="shield"></svg>Admin</button>
+ <button class="mi" id="mWeb"><svg viewBox="0 0 24 24" data-icon="globe"></svg>LYNQ website</button>
  <div class="msep"></div>
  <button class="mi" id="mSettings"><svg viewBox="0 0 24 24" data-icon="settings"></svg>Settings</button>
 </div>
@@ -87,7 +86,7 @@
 <div id="bstack">
   <a id="brandLink" class="hidden" href="https://lynq.ph" target="_blank" rel="noopener" aria-label="LYNQ"><img id="brandBadge" alt="LYNQ"></a>
   <div id="scPanel" class="scf hidden"></div>
-  <button id="scBtn" class="hidden" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="user-plus"></svg>Share my contact</button>
+  <button id="scBtn" class="hidden" type="button" aria-label="Share my contact" title="Share my contact"><svg viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" data-icon="chevron-up"></svg></button>
   <nav class="dock hidden" id="ownDock" aria-label="Profile actions">
     <button class="dk hidden" id="editFab" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="pencil"></svg><span>Edit</span></button>
     <button class="dk" id="dkShare" type="button"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="share"></svg><span>Share</span></button>
@@ -223,10 +222,12 @@
 
 <div class="modal-overlay" id="qrpModal"><div class="modal-body">
   <span class="modal-close" id="closeQrpBtn">&times;</span>
-  <h3 id="qrpName" style="margin:0 0 12px;font-size:18px;color:var(--text)">QR code</h3>
-  <img id="qrpImg" alt="QR code" style="width:100%;max-width:260px;border-radius:14px;border:1px solid rgba(127,127,127,.2);display:block;margin:0 auto">
-  <div class="note" id="qrpUrl" style="word-break:break-all"></div>
-  <a class="btn" id="qrpDl" download="lynq-qr.png" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Download QR</a>
+  <h3 style="margin:0 0 2px;font-size:18px;color:var(--text)">Share profile</h3>
+  <div id="qrpName" style="font-size:13px;color:var(--sub);margin-bottom:12px"></div>
+  <img id="qrpImg" alt="QR code of this profile" style="width:100%;max-width:230px;border-radius:14px;border:1px solid rgba(127,127,127,.2);display:block;margin:0 auto">
+  <div class="qrp-link"><input id="qrpUrl" type="text" readonly aria-label="Profile link"><button class="btn" id="qrpCopy" type="button">Copy</button></div>
+  <button class="btn" id="qrpShare" type="button" style="width:100%;margin-top:10px">Share&hellip;</button>
+  <a class="btn secondary" id="qrpDl" download="lynq-qr.png" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Download QR</a>
 </div></div>
 <div class="modal-overlay" id="notifModal"><div class="modal-body" style="text-align:left">
   <span class="modal-close" id="closeNotifBtn">&times;</span>
@@ -269,22 +270,6 @@
   <span class="modal-close" id="closeQrBtn">&times;</span>
   <h3 id="modalQrTitle" style="margin:0 0 14px;font-size:18px;color:var(--text)">Payment QR</h3>
   <img id="modalQrImg" src="" alt="Payment QR Code" style="width:100%;max-width:280px;border-radius:14px;border:1px solid rgba(127,127,127,.2);display:block;margin:0 auto">
-</div></div>
-
-<div class="modal-overlay" id="infoModal"><div class="modal-body" style="text-align:left">
-  <span class="modal-close" id="closeInfoBtn">&times;</span>
-  <h3 style="margin:0 0 4px;font-size:16px;color:var(--text)">Help &amp; Setup Guide</h3>
-  <a href="https://lynq.ph/" target="_blank" rel="noopener" class="website-brand-btn" aria-label="LYNQ"><i class="wm"></i></a>
-  <a href="https://m.me/cm/o9AXOlYLAw4_DUXC/" target="_blank" rel="noopener" class="website-brand-btn" style="margin-top:8px"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" data-icon="chat"></svg>Join the LYNQ Community</a>
-  <div style="font-size:13px;color:var(--sub);line-height:1.5;margin-top:14px">
-    <h4 style="color:var(--text);font-size:14px;margin:12px 0 4px">How to set up your card</h4>
-    <p>Tap your LYNQ card with your phone. When the page opens, click <b>"Sign in"</b> at the bottom to connect your Google account and claim your card.</p>
-    <h4 style="color:var(--text);font-size:14px;margin:12px 0 4px">Why won't the Sign in button work sometimes?</h4>
-    <p>Sometimes apps like Facebook, Messenger, or Instagram trap web pages inside a tiny helper window that blocks Google from opening. The app gets confused and hides your editing powers, making you look like a regular visitor!</p>
-    <h4 style="color:var(--text);font-size:14px;margin:12px 0 4px">How to fix it and edit your card</h4>
-    <p>• <b>Open in a real browser:</b> Tap the three dots (menu) in the corner of your app and choose <b>"Open in Chrome"</b> or <b>"Open in Safari"</b>.</p>
-    <p>• <b>Use Incognito / Private mode:</b> Copy your card link, open a new Incognito tab in your browser, paste the link, and press Sign in safely.</p>
-  </div>
 </div></div>
 
 <div id="legal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
