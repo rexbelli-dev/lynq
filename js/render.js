@@ -32,7 +32,7 @@ function render(){
   /* no cover photo: a plain page with a soft, low-opacity glow of the theme color (zap-it keeps its own cover) */
   const plain=!state.cover&&!brandCover&&state.themeKey!=='zap-it';cv.classList.toggle('plain',plain);
   cv.style.backgroundImage=state.cover?`url(${state.cover})`:(brandCover?`url("${B.cover}")`:(plain?PLAIN_COVER:t.cover));
-  cv.style.backgroundSize=brandCover&&!B.full?(B.cw||'auto 100px'):'cover';cv.style.backgroundRepeat='no-repeat';cv.style.backgroundPosition=brandCover&&!B.full?'center '+(B.cy||'30px'):'center';cv.style.height=brandCover?'250px':'';
+  cv.style.backgroundSize=brandCover&&!B.full?(B.cw||'auto 74px'):'cover';cv.style.backgroundRepeat='no-repeat';cv.style.backgroundPosition=brandCover&&!B.full?'center '+(B.cy||'58px'):'center';cv.style.height=brandCover?'250px':'';
   cv.style.backgroundColor=brandCover?(B.coverBg||'#fff'):'';cv.querySelector('.ov').style.display=(brandCover||!state.cover)?'none':'';
   if(brandCover){const im=new Image();im.onerror=()=>{cv.style.backgroundImage=t.cover;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center';cv.style.backgroundColor='';cv.style.height='';cv.querySelector('.ov').style.display=''};im.src=B.cover}
   paintBadge();

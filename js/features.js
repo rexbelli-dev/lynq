@@ -145,16 +145,17 @@ function qrDataUrl(text){
 }
 async function openQr(){
   const u=shareUrl(),hasQr=typeof qrcode==='function';
-  $('qrpName').textContent=state.name||'';$('qrpUrl').value=u;
+  $('qrpName').textContent=state.name||'';$('qrpUrl').textContent=u;   // the link is shown, not copyable: Share is the way to pass it on
   const img=$('qrpImg'),dl=$('qrpDl');
   if(hasQr){const d=qrDataUrl(u);img.src=d;img.style.display='';dl.href=d;dl.download=((state.name||'lynq').replace(/\s+/g,'_'))+'_qr.png';dl.style.display='block'}
-  else{img.style.display='none';dl.style.display='none'}   // offline the first time: the link still works
-  $('qrpShare').style.display=navigator.share?'':'none';
-  $('qrpCopy').onclick=async()=>{
-    try{await navigator.clipboard.writeText(u)}catch(_e){const i=$('qrpUrl');i.select();i.setSelectionRange(0,999);try{document.execCommand('copy')}catch(_e2){}}
-    const b=$('qrpCopy');b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copy',1800)};
-  $('qrpUrl').onfocus=e=>e.target.select();
-  $('qrpShare').onclick=async()=>{try{await navigator.share({title:state.name?`${state.name}'s LYNQ Profile`:'LYNQ Profile',text:`Check out ${state.name||'this'} digital portfolio card!`,url:u})}catch(_e){}};
+  else{img.style.display='none';dl.style.display='none'}   // offline the first time: the link still shows
+  /* Share always shows. Phones open their share list; where that is not available the link is copied instead. */
+  $('qrpShare').onclick=async()=>{
+    const d={title:state.name?`${state.name}'s LYNQ Profile`:'LYNQ Profile',text:`Check out ${state.name||'this'} digital portfolio card!`,url:u};
+    if(navigator.share){try{await navigator.share(d)}catch(_e){}return}
+    try{await navigator.clipboard.writeText(u);lynqToast('Link copied')}
+    catch(_e){const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_e2){}t.remove();lynqToast(ok?'Link copied':'Could not copy the link',!ok)}
+  };
   $('qrpModal').classList.add('open');
 }
 

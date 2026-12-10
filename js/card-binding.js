@@ -109,8 +109,12 @@ async function init(){
   document.querySelectorAll('.tile').forEach((t,i)=>{const x=document.createElement('span');x.className='tx';x.dataset.i=i;x.textContent='×';t.appendChild(x)});
   document.querySelector('.tiles').addEventListener('click',e=>{const x=e.target.closest('.tx');if(!x)return;e.preventDefault();e.stopPropagation();state.photos[+x.dataset.i]='';render()},true);
   $('avRm').onclick=()=>{state.avatar='';render()};$('cvRm').onclick=()=>{state.cover='';render()};
-  const pops=()=>{$('menuPanel').classList.add('hidden')};
-  $('menuBtn').onclick=e=>{e.stopPropagation();const o=$('menuPanel').classList.contains('hidden');pops();if(o){buildMenu();$('menuPanel').classList.remove('hidden')}};
+  /* the menu eases in and out instead of just appearing */
+  const pops=()=>{const p=$('menuPanel');if(p.classList.contains('hidden')||p.classList.contains('out'))return;
+    p.classList.add('out');$('menuBtn').classList.remove('open');clearTimeout(p._t);p._t=setTimeout(()=>{p.classList.add('hidden');p.classList.remove('out')},170)};
+  $('menuBtn').onclick=e=>{e.stopPropagation();const p=$('menuPanel'),isOpen=!p.classList.contains('hidden')&&!p.classList.contains('out');
+    if(isOpen){pops();return}
+    clearTimeout(p._t);p.classList.remove('out');buildMenu();p.classList.remove('hidden');$('menuBtn').classList.add('open')};
   $('scBtn').onclick=e=>{e.stopPropagation();pops();setSc(true)};
   /* swipe up on the handle opens the sheet; swipe down on the open sheet closes it */
   {let y0=null;const sb=$('scBtn'),sp=$('scPanel');

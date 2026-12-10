@@ -210,7 +210,7 @@ function openPlanSheet(o){
 /* what a visitor sees when they tap a Business / Premium badge */
 function openVisitorPlan(k){
   plReset();
-  $('plsBody').innerHTML=`<div class="pl-ic">${planSvg(PLAN_ICON[k])}</div><h3>This is a LYNQ profile</h3>`
+  $('plsBody').innerHTML=`<div class="pl-ic">${planSvg(PLAN_ICON[k])}</div><h3>This is a LYNQ ${esc(PLAN_NAME[k]||'')} profile</h3>`
     +`<p class="pl-lead">LYNQ is a smart card with a digital profile. One tap on the card, or one scan of its QR code, opens a page with your links, contact details and more. No app is needed, and you can update it any time without changing the card.</p>`
     +`<div style="display:grid;gap:8px;margin-top:6px"><a class="gbtn primary" href="${esc(getLynqHref())}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Get your own LYNQ card</a><button class="gbtn" type="button" data-pls-close>Close</button></div>`;
   $('plsBox').scrollTop=0;$('plsOv').classList.add('open');$('plsOv').setAttribute('aria-hidden','false');
