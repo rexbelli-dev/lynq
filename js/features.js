@@ -8,9 +8,11 @@ async function openMyCards(){
     supabaseClient.from('nfc_cards').select('nfc_uid,tap_count,disabled').eq('user_id',curSession.user.id).order('created_at'),
     supabaseClient.rpc('my_card_designs')]);
   const data=r.data,DS=(d&&d.data)||{};
-  const thumb=u=>{const x=DS[u];if(!x)return'';const id=typeof x==='string'?x:x.id,nm=typeof x==='string'?x:(x.name||x.id);
-    if(/^d\d{1,2}$/.test(id))return`<img class="cd-img" src="assets/designs/${id}.webp" alt="${esc(nm)}" title="${esc(nm)}" width="60" height="38" loading="lazy">`;
-    return`<span class="cd-img cd-box" title="${esc(nm)}">${id==='custom'?'Custom':esc(nm)}</span>`};
+  /* the picture comes from the shop's own design list, so a new or archived design needs no file here */
+  const imgUrl=p=>!p?'':(/^https?:/.test(p)?p:/^\//.test(p)?new URL(GET_LYNQ_URL).origin+p:ADMIN_BASE+'/storage/v1/object/public/shop-media/'+p.split('/').map(encodeURIComponent).join('/'));
+  const thumb=u=>{const x=DS[u];if(!x||typeof x!=='object')return'';const nm=x.name||x.id,src=x.custom?'':imgUrl(x.image_path);
+    return src?`<img class="cd-img" src="${esc(src)}" alt="${esc(nm)}" title="${esc(nm)}" width="60" height="38" loading="lazy" decoding="async">`
+      :`<span class="cd-img cd-box" title="${esc(nm)}">${x.custom?'Custom':esc(nm)}</span>`};
   $('cardsList').innerHTML=r.error?'Could not load your cards.':(data&&data.length?data.map(c=>`<div class="note-item cd-item"><div class="cd-info"><b class="cd-code">${esc(c.nfc_uid)}</b><div style="font-size:12px;margin:3px 0 8px">${c.tap_count} taps · ${c.disabled?'<span style="color:#e5484d">Locked</span>':'Active'}</div></div>${thumb(c.nfc_uid)}<div class="cd-btns"><button class="btn secondary" style="padding:7px 12px;font-size:12px" onclick="toggleCard('${esc(c.nfc_uid)}',${!c.disabled})">${c.disabled?'Unlock card':'Lock card'}</button> <button class="btn secondary" style="padding:7px 12px;font-size:12px;color:#e5484d" onclick="releaseCard('${esc(c.nfc_uid)}')">Remove from my account</button></div></div>`).join(''):'No cards yet.');
   $('cardsModal').classList.add('open');
 }

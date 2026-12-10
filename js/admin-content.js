@@ -97,9 +97,9 @@ async function loadCatalogPage(){
 function drawCatalog(){
   $('pdList').innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${CAT.map(d=>`<div class="card" style="margin:0;padding:0;overflow:hidden;${d.active?'':'opacity:.6'}">
     <div style="aspect-ratio:16/10;background:#f1ecf2">${d.image_path?`<img src="${esc(pubUrl('shop-media',d.image_path))}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`:''}</div>
-    <div style="padding:14px"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(d.name)}</b>${d.is_custom?'<span class="chip p">Customized tile</span>':''}${d.active?'':'<span class="chip">Hidden</span>'}</div>
+    <div style="padding:14px"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(d.name)}</b>${d.is_custom?'<span class="chip p">Customized tile</span>':''}${d.active?'':'<span class="chip">Archived</span>'}</div>
       <div class="mut sm" style="margin:4px 0 10px;min-height:32px">${esc(d.description||'')}</div>
-      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-pedit="${d.id}">${ic('edit')}Edit</button>${d.is_custom?'':`<button class="btn sm" data-ptog="${d.id}">${d.active?'Hide':'Show'}</button><button class="btn sm dng" data-pdel="${d.id}" aria-label="Delete">${ic('trash')}</button>`}</div></div></div>`).join('')}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-pedit="${d.id}">${ic('edit')}Edit</button>${d.is_custom?'':`<button class="btn sm" data-ptog="${d.id}">${d.active?'Archive':'Unarchive'}</button><button class="btn sm dng" data-pdel="${d.id}" aria-label="Delete" title="Delete (blocked while cards use it)">${ic('trash')}</button>`}</div></div></div>`).join('')}</div>
     <div class="mut sm" style="margin-top:10px">Designs show in order of the “Order” number (small first). The customized tile always stays last. The price is set in Orders &gt; Shop settings.</div>`;
 }
 let pdImg={path:null,file:null};
@@ -150,8 +150,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#pdNew'))return pdForm();
   const ed=e.target.closest('[data-pedit]');if(ed)return pdForm(CAT.find(x=>x.id===ed.dataset.pedit));
   const tg=e.target.closest('[data-ptog]');
-  if(tg){const d=CAT.find(x=>x.id===tg.dataset.ptog);const r=await rpc('admin_product_save',{p:{id:d.id,name:d.name,description:d.description,image_path:d.image_path,sort:d.sort,active:!d.active}},d.active?'Hidden from the shop':'Showing in the shop');if(!r.error)loadCatalogPage();return}
+  if(tg){const d=CAT.find(x=>x.id===tg.dataset.ptog);const r=await rpc('admin_product_save',{p:{id:d.id,name:d.name,description:d.description,image_path:d.image_path,sort:d.sort,active:!d.active}},d.active?'Archived: hidden from the shop, still shown on its cards':'Back in the shop');if(!r.error)loadCatalogPage();return}
   const dl=e.target.closest('[data-pdel]');
-  if(dl){const d=CAT.find(x=>x.id===dl.dataset.pdel);if(!await confirmBox('Delete “'+d.name+'”?','It is removed from the shop for good. To keep it for later, use Hide instead.','Delete',true))return;
+  if(dl){const d=CAT.find(x=>x.id===dl.dataset.pdel);if(!await confirmBox('Delete “'+d.name+'”?','It is removed from the shop for good. If cards already use it, deleting is blocked. Use Archive to take it off the shop but keep it on those cards.','Delete',true))return;
     const r=await rpc('admin_product_delete',{p_id:d.id},'Deleted');if(!r.error){dropImg('shop-media',d.image_path);loadCatalogPage()}}
 });

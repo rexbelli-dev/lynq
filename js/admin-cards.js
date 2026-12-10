@@ -5,7 +5,7 @@
 let DES=null;
 async function designOpts(){if(DES)return DES;const r=await sb.rpc('admin_design_options');DES=(r&&r.data)||[];return DES}
 const desName=id=>((DES||[]).find(x=>x.id===id)||{name:id}).name;
-const desSel=(cur,attrs)=>`<select ${attrs}${/style=/.test(attrs)?'':' style="width:auto;max-width:100%"'}><option value="">No design</option>${(DES||[]).map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+const desSel=(cur,attrs)=>`<select ${attrs}${/style=/.test(attrs)?'':' style="width:auto;max-width:100%"'}><option value="">No design</option>${(DES||[]).map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}${x.archived?' (archived)':''}</option>`).join('')}</select>`;
 LOADERS.cards=()=>{const p=$('p-cards');if(!p.dataset.ready){p.dataset.ready=1;p.innerHTML=pageHead('Cards','Search, open, block or reset a card')+
   `<div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search serial or owner email" aria-label="Search cards" style="flex:1;min-width:200px"><button class="btn pri" id="qGo">Search</button></div><div id="cards" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>`;
   $('qGo').onclick=loadCards;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')loadCards()})}loadCards()};
