@@ -63,7 +63,9 @@ const maybeTour=()=>{if(editing&&!state.tourDone&&!localStorage.getItem('lynq_to
 function buildMenu(){
   const signed=!!curSession;
   $('mSignIn').classList.toggle('hidden',signed||!$('signInLink'));
-  $('mSaveThis').classList.toggle('hidden',isOwner||!currentCardUid);
+  const acct=signed&&hasAccount;   // people without a LYNQ account do not see account-only items
+  $('mSaveThis').classList.toggle('hidden',isOwner||!currentCardUid||!acct);
+  $('mContacts').classList.toggle('hidden',!acct);
   $('mModes').classList.toggle('hidden',!isOwner);
   $('mSettings').classList.toggle('hidden',!(signed&&hasAccount));
   const go=signed&&hasAccount&&!!myUid&&!isOwner;
@@ -78,7 +80,7 @@ function buildMenu(){
   if(signed&&hasAccount&&!notifLoaded){notifLoaded=true;loadNotifs()}
   $('mCards').classList.toggle('hidden',!(signed&&hasAccount));
   $('mStats').classList.toggle('hidden',!(signed&&hasAccount&&(isOwner||!!myUid)));
-  {const inst=!standalone();$('mInstall').classList.toggle('hidden',!inst)}
+  {const inst=!standalone()&&acct;$('mInstall').classList.toggle('hidden',!inst)}
   $('mAdmin').classList.toggle('hidden',!isStaff);
 }
 let scVisitor=false,scSent=false;const SC_T='Share your contact with the profile owner';
