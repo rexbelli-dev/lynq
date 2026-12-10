@@ -112,6 +112,12 @@ async function init(){
   const pops=()=>{$('menuPanel').classList.add('hidden')};
   $('menuBtn').onclick=e=>{e.stopPropagation();const o=$('menuPanel').classList.contains('hidden');pops();if(o){buildMenu();$('menuPanel').classList.remove('hidden')}};
   $('scBtn').onclick=e=>{e.stopPropagation();pops();setSc(true)};
+  /* swipe up on the handle opens the sheet; swipe down on the open sheet closes it */
+  {let y0=null;const sb=$('scBtn'),sp=$('scPanel');
+   sb.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+   sb.addEventListener('touchend',e=>{if(y0!==null&&y0-e.changedTouches[0].clientY>18){e.preventDefault();pops();setSc(true)}y0=null});
+   sp.addEventListener('touchstart',e=>{y0=sp.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+   sp.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>70)setSc(false);y0=null},{passive:true});}
   addEventListener('resize',fitSc);
   document.addEventListener('click',e=>{if(!e.target.closest('.pop'))pops()});
   $('mContacts').onclick=()=>{pops();openContacts()};
@@ -145,16 +151,13 @@ async function init(){
 
   $('eduRoadmapToggle').addEventListener('click',()=>$('eduRoadmapBox').classList.toggle('open'));
   $('workToggle').addEventListener('click',()=>$('workBox').classList.toggle('open'));
-  $('shareBtn').addEventListener('click',async()=>{
-    const d={title:state.name?`${state.name}'s LYNQ Profile`:'LYNQ Profile',text:`Check out ${state.name||'this'} digital portfolio card!`,url:shareUrl()};
-    try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(shareUrl());lynqAlert('Profile link copied to clipboard!')}}catch(_e){}
-  });
+  $('shareBtn').addEventListener('click',()=>openQr());   // the share button opens the QR + link sheet
   const modal=(openId,modalId,closeId)=>{
     if(openId)$(openId).addEventListener('click',()=>$(modalId).classList.add('open'));
     $(closeId).addEventListener('click',()=>$(modalId).classList.remove('open'));
     $(modalId).addEventListener('click',e=>{if(e.target.id===modalId)$(modalId).classList.remove('open')});
   };
-  modal('infoBtn','infoModal','closeInfoBtn');modal(null,'qrModal','closeQrBtn');modal(null,'galleryModal','closeGalleryBtn');modal(null,'contactsModal','closeContactsBtn');modal(null,'cardsModal','closeCardsBtn');modal(null,'notifModal','closeNotifBtn');modal(null,'qrpModal','closeQrpBtn');modal(null,'reportModal','closeReportBtn');modal(null,'statsModal','closeStatsBtn');
+  modal(null,'qrModal','closeQrBtn');modal(null,'galleryModal','closeGalleryBtn');modal(null,'contactsModal','closeContactsBtn');modal(null,'cardsModal','closeCardsBtn');modal(null,'notifModal','closeNotifBtn');modal(null,'qrpModal','closeQrpBtn');modal(null,'reportModal','closeReportBtn');modal(null,'statsModal','closeStatsBtn');
   $('openGalleryBtn').addEventListener('click',()=>{galShow(0,false);$('galleryModal').classList.add('open')});
   $('galPrev').addEventListener('click',()=>galShow(gi-1,true));
   $('galNext').addEventListener('click',()=>galShow(gi+1,true));
@@ -212,7 +215,8 @@ async function init(){
   $('tcNext').onclick=()=>{if(tourI>=TOUR.length-1)endTour();else showTour(tourI+1,1)};
   $('tcBack').onclick=()=>{if(tourI>0)showTour(tourI-1,-1)};
   $('tcSkip').onclick=endTour;
-  $('mQr').onclick=()=>{pops();openQr()};$('mCommunity').onclick=()=>{pops();window.open(COMMUNITY_URL,'_blank','noopener')};$('mRef').onclick=()=>{pops();showReferral()};
+  $('mWeb').onclick=()=>{pops();window.open(new URL(GET_LYNQ_URL).origin+'/','_blank','noopener')};
+  $('mCommunity').onclick=()=>{pops();window.open(COMMUNITY_URL,'_blank','noopener')};$('mRef').onclick=()=>{pops();showReferral()};
   $('bizTpl').addEventListener('click',e=>{const x=e.target.closest('button[data-t]');if(x)applyBizTpl(x.dataset.t)});
   $('bellBtn').onclick=openNotifs;$('reportBtn').onclick=openReport;$('rpSend').onclick=sendReport;
   $('rpImg').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)compressImage(f,1000,.7,u=>{rpFile=u;$('rpImgTxt').textContent='Image attached'})});

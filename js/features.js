@@ -144,10 +144,17 @@ function qrDataUrl(text){
   return c.toDataURL('image/png');
 }
 async function openQr(){
-  if(typeof qrcode!=='function'){await lynqAlert('The QR code needs a connection the first time. Please try again online.','QR code');return}
-  const u=shareUrl(),d=qrDataUrl(u);
-  $('qrpName').textContent=state.name||'QR code';$('qrpImg').src=d;$('qrpUrl').textContent=u;
-  $('qrpDl').href=d;$('qrpDl').download=((state.name||'lynq').replace(/\s+/g,'_'))+'_qr.png';
+  const u=shareUrl(),hasQr=typeof qrcode==='function';
+  $('qrpName').textContent=state.name||'';$('qrpUrl').value=u;
+  const img=$('qrpImg'),dl=$('qrpDl');
+  if(hasQr){const d=qrDataUrl(u);img.src=d;img.style.display='';dl.href=d;dl.download=((state.name||'lynq').replace(/\s+/g,'_'))+'_qr.png';dl.style.display='block'}
+  else{img.style.display='none';dl.style.display='none'}   // offline the first time: the link still works
+  $('qrpShare').style.display=navigator.share?'':'none';
+  $('qrpCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(u)}catch(_e){const i=$('qrpUrl');i.select();i.setSelectionRange(0,999);try{document.execCommand('copy')}catch(_e2){}}
+    const b=$('qrpCopy');b.textContent='Copied';clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copy',1800)};
+  $('qrpUrl').onfocus=e=>e.target.select();
+  $('qrpShare').onclick=async()=>{try{await navigator.share({title:state.name?`${state.name}'s LYNQ Profile`:'LYNQ Profile',text:`Check out ${state.name||'this'} digital portfolio card!`,url:u})}catch(_e){}};
   $('qrpModal').classList.add('open');
 }
 
