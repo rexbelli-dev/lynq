@@ -81,7 +81,9 @@ Run sql/29-card-design-profile-modes.sql once in the Supabase SQL Editor (after 
 UPDATE 30 (revised)
 -------------------
 * The main page file is now index.html (it was portfolio.html). Upload index.html and DELETE the old portfolio.html from the repo.
-* My cards now shows a small picture of the card design (assets/designs/d1..d6.webp). "Custom" shows a dashed box with the word Custom.
-  New shop design later (d7)? Add assets/designs/d7.webp (120x76) - until then it shows a box with the design name.
+* My cards shows a small picture of the card's design, taken from the SHOP's own design list (nothing to upload to GitHub).
+  "Custom" shows a dashed box with the word Custom.
+* Limited-edition designs: in Admin > Shop designs press ARCHIVE (it was called Hide). The design leaves the shop but every card that
+  carries it keeps showing its picture in My cards. A design that cards still use cannot be deleted (archive it instead).
 * Plan comparison shows "Profiles on one card: 1 / 1 / 2" (Premium).
 * Re-run sql/29-card-design-profile-modes.sql (safe to run again; my_card_designs now also returns the design id).
