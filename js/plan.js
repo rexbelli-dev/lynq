@@ -10,7 +10,7 @@
 (function(){if(document.getElementById('planCss'))return;const s=document.createElement('style');s.id='planCss';s.textContent=`
 .prq-act{display:grid;gap:6px;margin-top:8px}.prq-act .prq-x{margin-top:0}
 /* Education and Work boxes: no border (any theme) */
-.eduroadmap-box,html[data-theme] .eduroadmap-box{border:0!important;box-shadow:none!important}
+.eduroadmap-box,html[data-theme] .eduroadmap-box{border:0!important;box-shadow:none!important;background:none!important}
 .pl-wrap{position:relative}
 #plsOv.open{visibility:visible!important}
 #plsOv{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(6,4,10,.82)}

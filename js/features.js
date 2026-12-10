@@ -13,7 +13,7 @@ async function openMyCards(){
   const thumb=u=>{const x=DS[u];if(!x||typeof x!=='object')return'';const nm=x.name||x.id,src=x.custom?'':imgUrl(x.image_path);
     return src?`<img class="cd-img" src="${esc(src)}" alt="${esc(nm)}" title="${esc(nm)}" width="60" height="38" loading="lazy" decoding="async">`
       :`<span class="cd-img cd-box" title="${esc(nm)}">${x.custom?'Custom':esc(nm)}</span>`};
-  $('cardsList').innerHTML=r.error?'Could not load your cards.':(data&&data.length?data.map(c=>`<div class="note-item cd-item"><div class="cd-info"><b class="cd-code">${esc(c.nfc_uid)}</b><div style="font-size:12px;margin:3px 0 8px">${c.tap_count} taps · ${c.disabled?'<span style="color:#e5484d">Locked</span>':'Active'}</div></div>${thumb(c.nfc_uid)}<div class="cd-btns"><button class="btn secondary" style="padding:7px 12px;font-size:12px" onclick="toggleCard('${esc(c.nfc_uid)}',${!c.disabled})">${c.disabled?'Unlock card':'Lock card'}</button> <button class="btn secondary" style="padding:7px 12px;font-size:12px;color:#e5484d" onclick="releaseCard('${esc(c.nfc_uid)}')">Remove from my account</button></div></div>`).join(''):'No cards yet.');
+  $('cardsList').innerHTML=r.error?'Could not load your cards.':(data&&data.length?data.map(c=>`<div class="note-item cd-item"><div class="cd-info"><b class="cd-code">${esc(c.nfc_uid)}</b><div style="font-size:12px;margin:3px 0 8px">${c.tap_count} taps · ${c.disabled?'<span style="color:#e5484d">Locked</span>':'Active'}</div></div>${thumb(c.nfc_uid)}<div class="cd-btns"><button class="btn secondary" style="padding:7px 12px;font-size:12px" onclick="toggleCard('${esc(c.nfc_uid)}',${!c.disabled})">${c.disabled?'Unlock card':'Lock card'}</button> <button class="btn secondary" style="padding:7px 12px;font-size:12px;color:#e5484d" onclick="releaseCard('${esc(c.nfc_uid)}')">Unclaim card</button></div></div>`).join(''):'No cards yet.');
   $('cardsModal').classList.add('open');
 }
 async function toggleCard(uid,dis){
@@ -23,9 +23,9 @@ async function toggleCard(uid,dis){
   openMyCards();
 }
 async function releaseCard(uid){
-  if(!await lynqConfirm({danger:true,title:'Remove this card?',text:'This card will be unlinked from your account. Its visitor notes, shared contacts and tap stats are erased, and anyone who taps it can claim it. Your profile stays on your account.',ok:'Remove card'}))return;
+  if(!await lynqConfirm({danger:true,title:'Unclaim this card?',text:'This card will be unlinked from your account. Its visitor notes, shared contacts and tap stats are erased, and anyone who taps it can claim it. Your profile stays on your account.',ok:'Unclaim card'}))return;
   const{data}=await supabaseClient.rpc('release_card',{p_uid:uid});
-  if(!data){await lynqAlert('Could not remove the card.','Something went wrong');return}
+  if(!data){await lynqAlert('Could not unclaim the card.','Something went wrong');return}
   if(uid===currentCardUid){location.reload();return}
   openMyCards();
 }
