@@ -51,3 +51,14 @@ Run sql/27-plan-messages.sql once in the Supabase SQL Editor (after 25 and 26).
 - Plan messages in the customer's bell (received, approved, refunded...) are locked: no Delete button, and "Clear all" keeps them. Wording is very short.
 - New screenshots are saved smaller (about 1000px, JPEG .6), roughly 60-150 KB each.
 - Reports with a picture could not be deleted for the same reason. Fixed in the same file.
+
+
+== UPDATE 28: link limits, plan tab redesign, settings ==
+Run sql/28-plan-links.sql once in the Supabase SQL Editor (after 27). Safe to run again.
+- Links: Basic 3, Business 6, Premium unlimited. The numbers live in the table plan_limits (column max_links; Premium is 100000 and the app shows "Unlimited").
+- Nobody loses links they already have. A profile that already has more links than its plan allows keeps them but cannot add more until it is back under the limit.
+- The plan tab is now a flat spec sheet (one row per feature). To change a row, edit PLAN_ROWS near the top of js/plan.js.
+- The red delete buttons moved out of the menu into Settings > Account > More options (closed by default). They still ask you to type DELETE.
+- The menu now has Install LYNQ app at the top, and the same button in Settings.
+- Report a problem is now an icon under the bell (profile owners). The text button in the bell panel was removed. The menu entry stays.
+- The registered mark after the Q was removed from every logo file (app icons, wordmarks, shop sample cards, quick-start card, favicon).

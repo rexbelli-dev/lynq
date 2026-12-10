@@ -48,6 +48,7 @@
     <button id="shareBtn" aria-label="Share profile"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="share"></svg></button>
     <button id="infoBtn" aria-label="Help guide"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="info"></svg></button>
     <button id="bellBtn" class="hidden" aria-label="Notifications"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="bell"></svg><i id="bellDot" class="hidden">0</i></button>
+    <button id="reportBtn" class="hidden" aria-label="Report a problem" title="Report a problem"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon="report"></svg></button>
   </div>
   <button id="planPill" class="planpill hidden" type="button"></button>
   <div class="cover-tools rt">
@@ -55,6 +56,7 @@
   </div>
 </div>
 <div id="menuPanel" class="pop hidden">
+ <button class="mi" id="mInstall"><svg viewBox="0 0 24 24" data-icon="download"></svg>Install LYNQ app</button>
  <button class="mi hidden" id="mGoMine"><svg viewBox="0 0 24 24" data-icon="user"></svg>Go to your profile</button>
  <button class="mi" id="mContacts"><svg viewBox="0 0 24 24" data-icon="users"></svg>LYNQ contacts</button>
  <button class="mi hidden" id="mSaveThis"><svg viewBox="0 0 24 24" data-icon="bookmark"></svg>Save this profile to LYNQ contacts</button>
@@ -66,13 +68,25 @@
  <button class="mi hidden" id="mReport"><svg viewBox="0 0 24 24" data-icon="chat"></svg>Report a problem</button>
  <button class="mi hidden" id="mCards"><svg viewBox="0 0 24 24" data-icon="card"></svg>My cards</button>
  <button class="mi hidden" data-plan="analytics" id="mStats"><svg viewBox="0 0 24 24" data-icon="chart"></svg>Analytics</button>
- <button class="mi" id="mInstall"><svg viewBox="0 0 24 24" data-icon="download"></svg>Add to Home Screen</button>
- <button class="mi hidden" id="mAdmin"><svg viewBox="0 0 24 24" data-icon="shield"></svg>Admin</button>
- <div id="mOwner" class="hidden"><div class="msep"></div>
-  <button class="mi danger" id="mDelProfile"><svg viewBox="0 0 24 24" data-icon="trash"></svg>Delete my profile</button>
-  <button class="mi danger" id="mDelAccount"><svg viewBox="0 0 24 24" data-icon="x-circle"></svg>Delete my account</button>
- </div>
+  <button class="mi hidden" id="mAdmin"><svg viewBox="0 0 24 24" data-icon="shield"></svg>Admin</button>
+ <div class="msep"></div>
+ <button class="mi" id="mSettings"><svg viewBox="0 0 24 24" data-icon="settings"></svg>Settings</button>
 </div>
+<div class="dlg" id="setOv" aria-hidden="true"><div class="dlg-box set-box" id="setBox">
+  <h3>Settings</h3>
+  <p class="set-lb">App</p>
+  <button class="set-row" id="setInstall" type="button"><svg viewBox="0 0 24 24" data-icon="download"></svg><span><b>Install LYNQ app</b><small>Open it from your home screen, like any other app.</small></span></button>
+  <button class="set-row hidden" id="setTour" type="button"><svg viewBox="0 0 24 24" data-icon="help"></svg><span><b>Replay tutorial</b><small>A one-minute tour of the editor.</small></span></button>
+  <div class="hidden" id="setAcct">
+    <p class="set-lb">Account</p>
+    <details class="set-adv"><summary>More options</summary>
+      <p>These actions are permanent and cannot be undone. You will be asked to confirm before anything is deleted.</p>
+      <button class="set-quiet" id="setDelProfile" type="button">Delete my profile</button>
+      <button class="set-quiet" id="setDelAccount" type="button">Delete my account</button>
+    </details>
+  </div>
+  <button class="gbtn" id="setClose" type="button" style="margin-top:6px">Close</button>
+</div></div>
 <div id="offBar" class="hidden">Offline · showing your last saved copy</div>
 <div id="bstack">
   <a id="brandLink" class="hidden" href="https://lynq.ph" target="_blank" rel="noopener" aria-label="LYNQ"><img id="brandBadge" alt="LYNQ"></a>
@@ -193,7 +207,7 @@
   <a class="switch-account-link hidden" id="switchAccountBtn">Switch to different LYNQ account</a>
 </div>
 
-<div id="tour" class="hidden"><div id="tourSpot" class="none"></div>
+<div id="tour" class="hidden"><i class="td" id="tdT"></i><i class="td" id="tdB"></i><i class="td" id="tdL"></i><i class="td" id="tdR"></i><div id="tourSpot" class="none"></div>
   <div id="tourCard" class="mid"><div class="tc-step" id="tcStep"></div><h3 id="tcTitle"></h3><p id="tcText"></p>
     <div class="tc-row"><button class="ghost" id="tcSkip">Skip</button><span style="flex:1"></span><button class="gbtn" id="tcBack">Back</button><button class="gbtn primary" id="tcNext">Next</button></div></div></div>
 
@@ -222,7 +236,6 @@
   <span class="modal-close" id="closeNotifBtn">&times;</span>
   <h3 style="margin:0 0 12px;font-size:18px;color:var(--text)">Notifications</h3>
   <div id="notifList" style="font-size:14px;color:var(--sub)"></div>
-  <button class="btn" id="notifReport" style="width:100%;margin-top:12px">Report a problem</button>
 </div></div>
 <div class="modal-overlay" id="reportModal"><div class="modal-body" style="text-align:left">
   <span class="modal-close" id="closeReportBtn">&times;</span>
