@@ -60,6 +60,8 @@ function endTour(){
 const maybeTour=()=>{if(editing&&!state.tourDone&&!localStorage.getItem('lynq_tour'))setTimeout(startTour,450)};
 
 /* ---------- menu + visitor "share your contact" ---------- */
+/* where "Get your own LYNQ card" goes (keeps the owner's referral code if this profile has one) */
+function getLynqHref(){return GET_LYNQ_URL+(curRef?(GET_LYNQ_URL.includes('?')?'&':'?')+'ref='+encodeURIComponent(curRef):'')}
 function buildMenu(){
   const signed=!!curSession;
   $('mSignIn').classList.toggle('hidden',signed||!$('signInLink'));
@@ -73,9 +75,7 @@ function buildMenu(){
   $('mTour').classList.toggle('hidden',!isOwner);
   $('mRef').classList.toggle('hidden',!(signed&&hasAccount));
   $('mCommunity').classList.toggle('hidden',!(signed&&hasAccount));
-  {const g=!isOwner&&!(signed&&hasAccount)&&!!GET_LYNQ_URL,gl=$('getLynq');
-   gl.classList.toggle('hidden',!g);
-   if(g)gl.href=GET_LYNQ_URL+(curRef?(GET_LYNQ_URL.includes('?')?'&':'?')+'ref='+encodeURIComponent(curRef):'')}
+  {const g=!isOwner&&!(signed&&hasAccount)&&!!GET_LYNQ_URL,gm=$('mGet');gm.classList.toggle('hidden',!g);if(g)gm.href=getLynqHref()}
   $('bellBtn').classList.toggle('hidden',!(signed&&hasAccount));$('reportBtn').classList.toggle('hidden',!(signed&&hasAccount&&isOwner));
   if(signed&&hasAccount&&!notifLoaded){notifLoaded=true;loadNotifs()}
   $('mCards').classList.toggle('hidden',!(signed&&hasAccount));

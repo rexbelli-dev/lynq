@@ -215,6 +215,7 @@ async function init(){
   $('tcNext').onclick=()=>{if(tourI>=TOUR.length-1)endTour();else showTour(tourI+1,1)};
   $('tcBack').onclick=()=>{if(tourI>0)showTour(tourI-1,-1)};
   $('tcSkip').onclick=endTour;
+  $('mGet').addEventListener('click',()=>pops());
   $('mWeb').onclick=()=>{pops();window.open(new URL(GET_LYNQ_URL).origin+'/','_blank','noopener')};
   $('mCommunity').onclick=()=>{pops();window.open(COMMUNITY_URL,'_blank','noopener')};$('mRef').onclick=()=>{pops();showReferral()};
   $('bizTpl').addEventListener('click',e=>{const x=e.target.closest('button[data-t]');if(x)applyBizTpl(x.dataset.t)});
