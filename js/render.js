@@ -2,6 +2,7 @@
    Draws the profile page, and the visitor notes.
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- render ---------- */
+const PLAIN_COVER='radial-gradient(440px 210px at 50% 0,color-mix(in srgb,var(--accent) 26%,transparent),transparent 75%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)';
 /* floating logo (bottom right): only special / event themes have one */
 function paintBadge(){
   const bb=$('brandBadge'),bl=$('brandLink'),bf=brandFor(state.themeKey||'clean-light',getTheme());
@@ -28,7 +29,9 @@ function render(){
   R.setProperty('--pat',t.pat||'none');document.documentElement.dataset.theme=state.themeKey||'clean-light';
 
   const cv=$('coverEl'),B=t.brand,brandCover=!state.cover&&B&&B.cover;
-  cv.style.backgroundImage=state.cover?`url(${state.cover})`:(brandCover?`url("${B.cover}")`:t.cover);
+  /* no cover photo: a plain page with a soft, low-opacity glow of the theme color (zap-it keeps its own cover) */
+  const plain=!state.cover&&!brandCover&&state.themeKey!=='zap-it';cv.classList.toggle('plain',plain);
+  cv.style.backgroundImage=state.cover?`url(${state.cover})`:(brandCover?`url("${B.cover}")`:(plain?PLAIN_COVER:t.cover));
   cv.style.backgroundSize=brandCover&&!B.full?(B.cw||'auto 100px'):'cover';cv.style.backgroundRepeat='no-repeat';cv.style.backgroundPosition=brandCover&&!B.full?'center '+(B.cy||'30px'):'center';cv.style.height=brandCover?'250px':'';
   cv.style.backgroundColor=brandCover?(B.coverBg||'#fff'):'';cv.querySelector('.ov').style.display=(brandCover||!state.cover)?'none':'';
   if(brandCover){const im=new Image();im.onerror=()=>{cv.style.backgroundImage=t.cover;cv.style.backgroundSize='cover';cv.style.backgroundPosition='center';cv.style.backgroundColor='';cv.style.height='';cv.querySelector('.ov').style.display=''};im.src=B.cover}
@@ -102,7 +105,7 @@ function render(){
   $('nameEl').contentEditable=editing;$('bioEl').contentEditable=editing;
   $('editPanel').classList.toggle('hidden',!editing);document.body.classList.toggle('editing',editing);
   $('edAvPrev').style.backgroundImage=state.avatar?`url(${state.avatar})`:'';$('avRm').hidden=!state.avatar;$('cvRm').hidden=!state.cover;
-  $('edCvPrev').style.backgroundImage=state.cover?`url(${state.cover})`:t.cover;
+  $('edCvPrev').style.backgroundImage=state.cover?`url(${state.cover})`:(state.themeKey==='zap-it'?t.cover:PLAIN_COVER);
   [0,1,2].forEach(i=>{const el=$('tile'+(i+1)),ph=(state.photos||[])[i];el.style.backgroundImage=ph?`url(${ph})`:'';el.classList.toggle('has',!!ph)});
   document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.k===(state.themeKey||'clean-light')));
   $('opRange').value=Math.round((state.coverOpacity??.55)*100);
