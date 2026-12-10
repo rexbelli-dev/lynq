@@ -86,6 +86,8 @@ h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{backgr
 #brandLink:not([href]){pointer-events:none}
 #brandBadge{display:block;height:21px;width:auto;max-width:110px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
 #brandLink.pic #brandBadge{height:36px;max-width:150px;border-radius:10px;background:#fff;padding:5px 9px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
+/* transparent logo (no plate): a thin white halo keeps it readable on any background */
+#brandLink.glow #brandBadge{height:38px;max-width:150px;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 2px 6px rgba(0,0,0,.22))}
 body.editing #bstack{display:none}
 body.is-owner .wrap{padding-bottom:150px}
 body.sc-open .wrap{padding-bottom:290px}
