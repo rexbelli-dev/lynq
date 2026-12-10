@@ -7,7 +7,7 @@ const PLAIN_COVER='radial-gradient(440px 210px at 50% 0,color-mix(in srgb,var(--
 function paintBadge(){
   const bb=$('brandBadge'),bl=$('brandLink'),bf=brandFor(state.themeKey||'clean-light',getTheme());
   if(!bf){bl.classList.add('hidden');return}
-  bb.onerror=()=>bl.classList.add('hidden');bl.classList.remove('hidden');bl.classList.toggle('pic',!!bf.plate);
+  bb.onerror=()=>bl.classList.add('hidden');bl.classList.remove('hidden');bl.classList.toggle('pic',!!bf.plate);bl.classList.toggle('glow',!!bf.glow);
   if(bb.getAttribute('src')!==bf.src)bb.src=bf.src;
   if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
 }

@@ -21,7 +21,7 @@ const THEMES={
  /* ---- brand themes (assets go in /assets) ---- */
  'recon-tech':{bg:'#f3f8f4',card:'rgba(255,255,255,0.82)',text:'#14231a',sub:'#4a5d50',accent:'#1f6b34',cover:'linear-gradient(135deg,#1f6b34,#14391f)',border:'rgba(255,255,255,0.7)',wave:['#1f6b34','#4ade80','#a7f3d0'],
   pat:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%231f6b34' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M0 30h40l20 20v30M60 50h60M20 120V90l20-20h30M100 0v30l-20 20M120 90H90'/%3E%3Ccircle cx='60' cy='80' r='3' fill='%231f6b34'/%3E%3Ccircle cx='100' cy='30' r='3'/%3E%3C/svg%3E")`,
-  brand:{logo:'assets/recontech-logo.webp',href:'https://recontechph.com/',plate:true,cover:'assets/recontech-logo.webp',coverBg:'#fff'}},
+  brand:{logo:'assets/recontech-logo.webp',badge:'assets/recontech-badge.webp',href:'https://recontechph.com/',plate:false,glow:true,cover:'assets/recontech-logo.webp',coverBg:'#fff'}},
  'davao':{bg:'#f1f8f2',card:'rgba(255,255,255,0.82)',text:'#12261a',sub:'#4b6354',accent:'#1b7f3b',cover:'linear-gradient(135deg,#1b7f3b,#0f4d24)',border:'rgba(255,255,255,0.7)',wave:['#1b7f3b','#4ab4e8','#f9b233','#d81b8a'],
   pat:`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' fill='none' stroke='%231b7f3b' stroke-opacity='.15' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 60C15 30 40 15 65 15C65 45 40 60 15 60ZM15 60L50 25'/%3E%3Cpath d='M70 105C70 85 85 75 100 75C100 95 85 105 70 105Z'/%3E%3C/svg%3E")`,
   brand:{logo:'assets/davao-logo.webp',href:'https://davaocity.gov.ph/',plate:true,cover:'assets/davao-logo.webp',coverBg:'#fff',deco:'assets/davao-eagle.webp'}},

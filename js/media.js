@@ -35,7 +35,7 @@ async function loadThemeBadges(){
 function darkBg(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)<110}
 function brandFor(key,t){
   const B=t.brand;
-  if(LOCKED_BRANDS.includes(key)&&B&&B.logo)return{src:B.badge||B.logo,href:B.href||'',plate:!!B.plate};
+  if(LOCKED_BRANDS.includes(key)&&B&&B.logo)return{src:B.badge||B.logo,href:B.href||'',plate:!!B.plate,glow:!!B.glow};
   const o=THEME_BADGES[key];
   if(o&&o.logo_path)return{src:ADMIN_BASE+'/storage/v1/object/public/shop-media/'+o.logo_path,href:o.link_url||'',plate:o.plate!==false};
   return null;   // regular themes: no floating logo
