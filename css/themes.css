@@ -35,7 +35,6 @@ html[data-theme="lynq-team"] .eduroadmap-box{background:none;border:0}
 html[data-theme="lynq-team"] .opill{background:rgba(255,255,255,.08);color:#fff}
 html[data-theme="lynq-team"] .btn:not(.secondary){background:linear-gradient(135deg,#D6248F,#B31A76);box-shadow:0 14px 28px -14px #D6248F}
 html[data-theme="lynq-team"] .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
-html[data-theme="lynq-team"] #scBtn{box-shadow:0 14px 30px -10px #D6248F}
 
 /* ---- Zap it: electric blue, glowing edges, lightning ---- */
 @keyframes zapshine{0%,55%{background-position:160% 0}100%{background-position:-60% 0}}

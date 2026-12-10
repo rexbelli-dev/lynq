@@ -89,7 +89,7 @@ h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{backgr
 body.editing #bstack{display:none}
 body.is-owner .wrap{padding-bottom:150px}
 body.sc-open .wrap{padding-bottom:290px}
-body.sc-pill .wrap,body.is-visitor .wrap{padding-bottom:120px}
+body.sc-pill .wrap,body.is-visitor .wrap{padding-bottom:64px}
 
 #scPanel{position:static;width:100%;transform:none;background:var(--card-bg);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--border);border-radius:24px;padding:12px 12px 12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);color:var(--text)}
 #scPanel .sch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
@@ -99,9 +99,14 @@ body.sc-pill .wrap,body.is-visitor .wrap{padding-bottom:120px}
 #scPanel .scf1 input{height:42px;border-radius:13px;padding-left:34px}
 #scPanel .scf1 svg,#scPanel .scf1 .sci{left:11px}
 #scSend{height:42px;border-radius:13px;font-size:15px}
-#scBtn{align-self:center;display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 14px 30px -12px var(--accent),0 6px 16px rgba(0,0,0,.25)}
-#scBtn svg{width:19px;height:19px;stroke:#fff;fill:none}
-#scBtn:active{transform:scale(.96)}
+/* "Share my contact": no block on the page, just a small pull-up handle at the very bottom. Tap it or swipe up. */
+#scBtn{align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:96px;padding:8px 18px 4px;border:0;background:none;color:var(--accent);font:700 11.5px/1.2 inherit;font-family:inherit;letter-spacing:.02em;cursor:pointer;touch-action:pan-x;-webkit-tap-highlight-color:transparent;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+#scBtn svg{width:22px;height:22px;stroke:var(--accent);fill:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));animation:scNudge 2.6s ease-in-out infinite}
+#scBtn::after{content:"";display:block;width:44px;height:4px;border-radius:4px;background:var(--accent);opacity:.75;margin-top:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#scBtn:active{opacity:.7}
+@keyframes scNudge{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#scBtn svg{animation:none}}
+body.is-visitor #bstack{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 
 .dock{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:8px;border-radius:32px;background:rgba(20,20,24,.93);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 44px -14px rgba(0,0,0,.6)}
 .dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:62px;padding:8px 4px;border:0;border-radius:24px;background:none;color:rgba(255,255,255,.84);font-family:inherit;font-weight:700;font-size:12.5px;line-height:1;cursor:pointer;transition:background .15s,transform .15s}
