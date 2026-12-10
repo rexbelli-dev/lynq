@@ -62,3 +62,26 @@ Run sql/28-plan-links.sql once in the Supabase SQL Editor (after 27). Safe to ru
 - The menu now has Install LYNQ app at the top, and the same button in Settings.
 - Report a problem is now an icon under the bell (profile owners). The text button in the bell panel was removed. The menu entry stays.
 - The registered mark after the Q was removed from every logo file (app icons, wordmarks, shop sample cards, quick-start card, favicon).
+
+
+== UPDATE 29: card designs, Lock wording, two profiles (Premium) ==
+Run sql/29-card-design-profile-modes.sql once in the Supabase SQL Editor (after 28). Safe to run again.
+- Card design: every card can carry a design label (Design 1-6 or Customized card). It is one short word per card (like d3), so it uses almost no space.
+  Set it in the admin page: Inventory > select cards > "Set design on N selected", or Cards > the Design dropdown on a card.
+  The dropdown choices come straight from your shop design list (Shop settings), so new designs appear there automatically.
+  The owner sees the design name beside the code in My cards.
+- "Disable card" is now "Lock card" / "Unlock card" for owners. Admin still says Block.
+- Settings now only holds one button: Delete my account (it removes the profile and the account together, so the old Delete profile button is gone).
+- Install LYNQ app and Tutorial stay in the main menu only. Report a problem is the icon under the bell only.
+- Two profiles (Premium): menu > Two profiles. One card, one link. Visitors only see the live profile.
+  The parked profile sits in a separate column the public lookup never returns. Switching swaps the two in one step.
+  The second profile starts fresh (name and theme only), so the two never share a photo file.
+  Basic and Business owners see an explanation with a "See Premium" button.
+
+UPDATE 30 (revised)
+-------------------
+* The main page file is now index.html (it was portfolio.html). Upload index.html and DELETE the old portfolio.html from the repo.
+* My cards now shows a small picture of the card design (assets/designs/d1..d6.webp). "Custom" shows a dashed box with the word Custom.
+  New shop design later (d7)? Add assets/designs/d7.webp (120x76) - until then it shows a box with the design name.
+* Plan comparison shows "Profiles on one card: 1 / 1 / 2" (Premium).
+* Re-run sql/29-card-design-profile-modes.sql (safe to run again; my_card_designs now also returns the design id).

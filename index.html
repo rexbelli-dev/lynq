@@ -65,7 +65,7 @@
  <button class="mi" id="mQr"><svg viewBox="0 0 24 24" data-icon="grid"></svg>QR code</button>
  <button class="mi hidden" id="mRef"><svg viewBox="0 0 24 24" data-icon="gift"></svg>Referral code</button>
  <button class="mi hidden" id="mCommunity"><svg viewBox="0 0 24 24" data-icon="users"></svg>LYNQ Community</button>
- <button class="mi hidden" id="mReport"><svg viewBox="0 0 24 24" data-icon="chat"></svg>Report a problem</button>
+ <button class="mi hidden" id="mModes"><svg viewBox="0 0 24 24" data-icon="swap"></svg><span>Two profiles</span></button>
  <button class="mi hidden" id="mCards"><svg viewBox="0 0 24 24" data-icon="card"></svg>My cards</button>
  <button class="mi hidden" data-plan="analytics" id="mStats"><svg viewBox="0 0 24 24" data-icon="chart"></svg>Analytics</button>
   <button class="mi hidden" id="mAdmin"><svg viewBox="0 0 24 24" data-icon="shield"></svg>Admin</button>
@@ -74,19 +74,15 @@
 </div>
 <div class="dlg" id="setOv" aria-hidden="true"><div class="dlg-box set-box" id="setBox">
   <h3>Settings</h3>
-  <p class="set-lb">App</p>
-  <button class="set-row" id="setInstall" type="button"><svg viewBox="0 0 24 24" data-icon="download"></svg><span><b>Install LYNQ app</b><small>Open it from your home screen, like any other app.</small></span></button>
-  <button class="set-row hidden" id="setTour" type="button"><svg viewBox="0 0 24 24" data-icon="help"></svg><span><b>Replay tutorial</b><small>A one-minute tour of the editor.</small></span></button>
-  <div class="hidden" id="setAcct">
-    <p class="set-lb">Account</p>
-    <details class="set-adv"><summary>More options</summary>
-      <p>These actions are permanent and cannot be undone. You will be asked to confirm before anything is deleted.</p>
-      <button class="set-quiet" id="setDelProfile" type="button">Delete my profile</button>
-      <button class="set-quiet" id="setDelAccount" type="button">Delete my account</button>
-    </details>
+  <p class="set-lb">Account</p>
+  <div class="set-del">
+    <b>Delete my account</b>
+    <p>This permanently deletes your profile, photos, links and saved contacts, removes your Google sign-in from LYNQ, and unlinks all your cards. It cannot be undone. You will be asked to type DELETE to confirm.</p>
+    <button class="set-quiet" id="setDelAccount" type="button">Delete my account</button>
   </div>
   <button class="gbtn" id="setClose" type="button" style="margin-top:6px">Close</button>
 </div></div>
+<div class="dlg" id="mdOv" aria-hidden="true"><div class="dlg-box set-box" id="mdBox"></div></div>
 <div id="offBar" class="hidden">Offline · showing your last saved copy</div>
 <div id="bstack">
   <a id="brandLink" class="hidden" href="https://lynq.ph" target="_blank" rel="noopener" aria-label="LYNQ"><img id="brandBadge" alt="LYNQ"></a>
@@ -359,7 +355,7 @@
 <p><b>8.2 De-linking.</b> After verification, LYNQ will use reasonable efforts to de-link the Card, restrict or remove the Profile, and delete associated personal data from the active database when legally permitted.</p>
 <p><b>8.3 Limits.</b> De-linking is not instantaneous. Data already viewed, copied, saved, indexed, cached, screenshotted, or shared may remain outside LYNQ’s control.</p>
 <p><b>8.4 Unauthorized taps.</b> To the fullest extent permitted by law, LYNQ has no liability for unauthorized taps, URL access, copying, contact, or disclosure caused by a Card or URL that the Owner lost, shared, exposed, or failed to report promptly. This waiver does not cover LYNQ’s fraud, bad faith, gross negligence, or other non-waivable liability.</p>
-<p><b>8.5 Owner controls.</b> A Profile Owner can disable a Card, enable it again, or remove it from their account at any time from the menu. A disabled Card shows a notice to visitors. A removed Card becomes unclaimed and can be claimed by whoever claims it next.</p>
+<p><b>8.5 Owner controls.</b> A Profile Owner can lock a Card, unlock it again, or remove it from their account at any time from the menu. A locked Card shows a notice to visitors. A removed Card becomes unclaimed and can be claimed by whoever claims it next.</p>
 <h4>9. Privacy and Data Protection</h4>
 <p><b>9.1 Applicable law.</b> LYNQ processes personal data under Republic Act No. 10173, its Implementing Rules and Regulations, applicable National Privacy Commission issuances, and other applicable law.</p>
 <p><b>9.2 Data processed.</b> Data may include Google sign-in identifiers and email address; Profile information; photos and images you upload (profile, cover, gallery, business items and payment QR), which are kept in file storage; links; Card and Profile IDs; visitor notes; contact details that visitors choose to share with a Profile Owner (name, social handles, phone number and a link); LYNQ contacts that a signed-in user saves; daily counts of taps and link clicks for each Card; a verified badge, where granted; support and deletion requests; acceptance records; staff action logs; and security or technical data.</p>
@@ -434,6 +430,7 @@
 <script src="js/tour-menu.js"></script>
 <script src="js/flow.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/card-binding.js"></script>
 <script src="js/boot.js"></script>
 </body>

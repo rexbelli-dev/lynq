@@ -4,7 +4,7 @@ Plain HTML, CSS and JavaScript. No build step. Upload the whole folder to GitHub
 
 ## Folder map
 ```
-portfolio.html     the profile page (the only page a card opens)
+index.html     the profile page (the only page a card opens)
 admin.html         staff-only admin page
 styleguide.html    every button, icon and color in one place (for you, not customers)
 sw.js              offline helper. Raise  V='lynq-v3'  to  v4  when you want everyone to refresh
@@ -28,7 +28,7 @@ sql/               scripts you paste into Supabase
 | A social icon (Instagram, TikTok...) | `ICONS` list in `js/config.js` |
 | Database address, community link, "Get your own LYNQ" link | top of `js/config.js` |
 | English / Tagalog / Bisaya wording | `js/legal-i18n.js` |
-| Terms and Privacy text | inside `portfolio.html` (search `tplTerms`, `tplPrivacy`) |
+| Terms and Privacy text | inside `index.html` (search `tplTerms`, `tplPrivacy`) |
 | What happens on tap | `js/card-binding.js` |
 | Plans (what Basic, Business and Premium can use; plan pill and plan sheet are in js/plan.js) | numbers live in the database table `plan_limits` (`sql/23-plans.sql`); hiding locked parts is `js/plan.js`; mark a part of the page as plan-only with `data-plan="biz"` (or `custom_theme`, `analytics`); change someone's plan in Admin > Users |
 | Plan purchases (plan on the card, upgrade requests with GCash screenshot, never-downgrade, plan at shop checkout) | `sql/25-plan-purchases.sql`; customer side is the end of `js/plan.js`; admin page is `js/admin-plans.js`; card plans are set in Admin > Inventory; checkout choice is in `landing/shop/shop.js`; add-on prices are `plan_business_add` and `plan_premium_add` in shop settings |
@@ -38,7 +38,7 @@ Tip: open `styleguide.html` after any CSS or icon change to see everything at on
 
 ## Rules to keep it safe
 - CSS files load in this order (it matters): tokens, base, profile, components, flow, editor, overlays, features, themes. The last one wins, so tweaks go in `themes.css`.
-- JS files also load in order (see the bottom of `portfolio.html`). Do not rename them without changing that list and the `SHELL` list in `sw.js`.
+- JS files also load in order (see the bottom of `index.html`). Do not rename them without changing that list and the `SHELL` list in `sw.js`.
 - Only the publishable key goes in `js/config.js`. Never paste a secret key.
 - Never touch the LYNQ 2026 Supabase project.
 
