@@ -6,7 +6,7 @@ const TOUR=[
  {t:'Welcome to your editor',x:'This quick tour shows where everything is. It takes about a minute.'},
  {s:0,t:'Photos',x:'Add your profile photo and cover here. Tap Remove if you change your mind.'},
  {s:1,t:'Appearance',x:'Pick a theme, or choose your own color. You can switch any time.'},
- {s:2,t:'About you',x:'Add your location, languages and hobbies. Tap your name or bio at the top of the page to edit them directly.'},
+ {s:2,t:'About you',x:'Add your location, languages and skills. Tap your name or bio at the top of the page to edit them directly.'},
  {s:3,t:'Contact & payment',x:'Add your phone, email and your GCash or Maya QR so people can reach and pay you.'},
  {s:4,t:'Education & work',x:'Share where you studied and where you work. Education and Work experience sit right here.'},
  {s:6,t:'Add a link',x:'Add Instagram, Facebook, WhatsApp, your website and more. Tap the × on a link to remove it.'},

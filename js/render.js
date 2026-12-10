@@ -58,7 +58,7 @@ function render(){
   $('educationList').querySelectorAll('.rm').forEach(el=>el.onclick=()=>{state.educationMilestones.splice(+el.dataset.i,1);render()});
 
   const chips=(label,str)=>{const a=(str||'').split(',').map(s=>s.trim()).filter(Boolean);return a.length?`<div class="extra-group"><span class="extra-label">${label}</span><div class="chips-flex">${a.map(x=>`<div class="chip-bubble">${esc(x)}</div>`).join('')}</div></div>`:''};
-  const ex=chips('Languages:',state.languages)+chips('Hobbies:',state.hobbies);
+  const ex=chips('Languages:',state.languages)+chips('Skills:',state.hobbies);
   $('extraTagsContainer').innerHTML=ex?`<div class="extra-section-container">${ex}</div>`:'';
   $('bizEl').innerHTML=bizHTML();
   {const mt=[['a profile photo',!!state.avatar,20],['your name',!!state.name&&state.name!=='Your Name',15],['a short bio',!!state.bio&&state.bio!==DEFAULT_STATE.bio,15],['a phone or email',!!(state.phone||state.email),15],['at least one link',(state.links||[]).length>0,20],['a cover photo',!!state.cover,10],['your location',!!state.workCityCountry,5]];
