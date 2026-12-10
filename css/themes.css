@@ -62,3 +62,6 @@ html[data-theme="zap-it"] .btn.secondary{border:1.5px solid #1f5bff;color:#1f5bf
 html[data-theme="zap-it"] .chip-bubble{background:#eaf2ff;border:1px solid rgba(31,91,255,.2)}
 html[data-theme="zap-it"] .biz-i{border:1.5px solid rgba(31,91,255,.2);background:#fff}
 @media (prefers-reduced-motion:reduce){html[data-theme="zap-it"] .cover::after,html[data-theme="zap-it"] .avatar{animation:none}}
+
+/* plain cover (no cover photo): no dot pattern, just the soft glow set in render.js */
+html[data-theme="lynq-team"] .cover.plain::before{display:none}
