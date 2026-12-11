@@ -1,0 +1,112 @@
+/* css/admin-theme.css
+   "Black · Pink · White" look for the LYNQ admin. Colours, buttons, fonts and shadows only: no layout is changed.
+   Loaded after admin.css, so delete this one file (and its <link>) to go back to the old look. */
+body.admin{
+  --brand:#FF2E93;--brand-deep:#C4106E;--ink:#0A0A0F;
+  --bgA:#F6F4F8;--surf:#fff;--line:#E8E3EC;--mut:#6B6574;--soft:#FFE8F4;--r:20px;
+  --glow:0 10px 24px -10px rgba(255,46,147,.65);
+  --shadow:0 1px 2px rgba(10,10,15,.05),0 12px 28px -18px rgba(10,10,15,.28);
+  background:var(--bgA);
+  font-family:'Instrument Sans',-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+html{background:#F6F4F8}
+::selection{background:var(--brand);color:#fff}
+body.admin a{color:var(--brand-deep)}
+body.admin :focus-visible{outline:3px solid rgba(255,46,147,.55);outline-offset:2px}
+
+/* ---- type ---- */
+body.admin h1,body.admin h2,body.admin h3{font-family:'Bricolage Grotesque','Instrument Sans',Arial,sans-serif;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+body.admin h1{font-size:32px;line-height:1.05}
+body.admin .bar .sub{font-size:14.5px;letter-spacing:.005em}
+body.admin .kpi b{font-family:'Bricolage Grotesque',Arial,sans-serif;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+body.admin .kpi span,body.admin .fld label{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+body.admin .rr.h,body.admin .t th{letter-spacing:.08em}
+body.admin code{background:#FFF0F8;color:var(--brand-deep);border:1px solid #FFD3EA;font-weight:600}
+
+/* ---- sidebar: black with a pink glow ---- */
+body.admin .side{background:radial-gradient(120% 55% at 0% 0%,rgba(255,46,147,.28),transparent 60%),#0A0A0F;border-right:1px solid rgba(255,255,255,.06)}
+body.admin .brand b{letter-spacing:-.03em;font-weight:800}
+body.admin .brand img{box-shadow:0 0 0 2px rgba(255,46,147,.6),0 8px 22px -6px rgba(255,46,147,.7)}
+body.admin .brand span{color:#B9AEC0;letter-spacing:.04em}
+body.admin .nv{color:#D8D0DD;font-weight:600;letter-spacing:.005em;transition:background .18s,color .18s,transform .12s}
+body.admin .nv:hover{background:rgba(255,255,255,.08);color:#fff}
+body.admin .nv:active{transform:scale(.98)}
+body.admin .nv.on{background:linear-gradient(135deg,#FF2E93,#D6188A);color:#fff;box-shadow:var(--glow)}
+body.admin .nv .dot,body.admin .bn .dot{background:#fff;color:var(--brand-deep);box-shadow:0 0 0 2px rgba(255,46,147,.35)}
+body.admin .me{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);transition:background .18s}
+body.admin .me:hover{background:rgba(255,255,255,.14)}
+body.admin .av{background:linear-gradient(135deg,#FF2E93,#C4106E);box-shadow:0 6px 16px -6px rgba(255,46,147,.8)}
+
+/* ---- cards ---- */
+body.admin .card,body.admin .kpi{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r)}
+body.admin .kpi{position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s}
+body.admin .kpi:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(255,46,147,.5)}
+body.admin .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--brand),var(--brand-deep));opacity:.9}
+body.admin .kpi.hi{background:radial-gradient(90% 120% at 100% 0%,rgba(255,46,147,.45),transparent 60%),#0A0A0F;border-color:#0A0A0F;color:#fff}
+body.admin .kpi.hi::after{background:#fff;opacity:.9}
+body.admin .kpi.hi span,body.admin .kpi.hi small{color:#CFC6D6}
+body.admin .card h3{letter-spacing:-.02em}
+
+/* ---- buttons ---- */
+body.admin .btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;font-weight:700;letter-spacing:.01em;
+  box-shadow:0 1px 0 rgba(10,10,15,.06);transition:transform .14s ease,box-shadow .14s ease,background .14s,color .14s,border-color .14s}
+body.admin .btn:hover{background:var(--ink);color:#fff;transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(10,10,15,.6)}
+body.admin .btn:active{transform:translateY(0) scale(.97);box-shadow:none}
+body.admin .btn.pri{background:linear-gradient(135deg,#FF2E93 0%,#E01A82 100%);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+body.admin .btn.pri:hover{background:linear-gradient(135deg,#FF4BA3 0%,#F0208E 100%);filter:none;box-shadow:0 14px 28px -12px rgba(255,46,147,.85)}
+body.admin .btn.dng{border-color:#E5384A;color:#C4182B;background:#fff}
+body.admin .btn.dng:hover{background:#E5384A;color:#fff;border-color:#E5384A}
+body.admin .btn svg{stroke-width:2.2}
+body.admin .btn[disabled]{opacity:.45}
+
+/* ---- forms ---- */
+body.admin input,body.admin select,body.admin textarea{background:#fff;border:1.5px solid var(--line);border-radius:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+body.admin input:hover,body.admin select:hover,body.admin textarea:hover{border-color:#D5CCDB}
+body.admin input:focus,body.admin select:focus,body.admin textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,46,147,.16)}
+body.admin input::placeholder,body.admin textarea::placeholder{color:#A39BAB}
+body.admin input[type=checkbox],body.admin input[type=radio]{accent-color:var(--brand)}
+
+/* ---- chips and tabs ---- */
+body.admin .chip{background:#F1EDF4;color:var(--ink);letter-spacing:.01em}
+body.admin .chip.p{background:var(--soft);color:var(--brand-deep)}
+body.admin .chip.g{background:#DDF8E8;color:#0E6B37}
+body.admin .chip.y{background:#FFF1CC;color:#7C5200}
+body.admin .chip.r{background:#FFE1E4;color:#B4182B}
+body.admin .seg{background:#ECE8F0;border-radius:14px;padding:4px}
+body.admin .seg button{border-radius:11px;font-weight:700;color:#3B3541;transition:background .15s,color .15s,transform .12s}
+body.admin .seg button:hover{background:rgba(10,10,15,.06)}
+body.admin .seg button:active{transform:scale(.96)}
+body.admin .seg button.on{background:var(--ink);color:#fff;box-shadow:inset 0 -2.5px 0 var(--brand),0 6px 14px -8px rgba(10,10,15,.6)}
+
+/* ---- lists, tables, charts ---- */
+body.admin .rr{border-bottom:1px solid #EFEAF2;transition:background .15s}
+body.admin .rr:not(.h):hover{background:#FFF7FB}
+body.admin .t th{border-bottom:2px solid var(--ink);color:#4A4452}
+body.admin .t td{border-bottom:1px solid #EFEAF2}
+body.admin .t tr.tot td{background:#FFF3FA}
+body.admin .hb .tr{background:#F1EDF4}
+body.admin .hb .tr i{background:linear-gradient(90deg,var(--brand-deep),var(--brand))}
+body.admin .empty{border:2px dashed #E3D9EA;background:#FCFAFD;border-radius:var(--r)}
+body.admin .note{background:#FFF4D6;border:1px solid #F5DF9F}
+
+/* ---- sheets, toasts, sign-in ---- */
+body.admin .ov{background:rgba(10,10,15,.62);backdrop-filter:blur(4px)}
+body.admin .sheet{background:#fff;border:0;border-top:4px solid var(--brand);box-shadow:0 -24px 60px -20px rgba(0,0,0,.55)}
+body.admin .toast{background:#0A0A0F;border-left:4px solid var(--brand);box-shadow:0 14px 34px -10px rgba(0,0,0,.6)}
+body.admin .toast.bad{background:#B4182B;border-left-color:#fff}
+body.admin .gate{background:radial-gradient(80% 60% at 50% 0%,rgba(255,46,147,.35),transparent 65%),#0A0A0F}
+body.admin .gate .box{background:#fff;border:0;box-shadow:0 0 0 2px var(--brand),0 30px 70px -20px rgba(255,46,147,.55)}
+
+/* ---- phone bottom bar ---- */
+@media (max-width:699px){
+  body.admin .bnav{background:#0A0A0F;border-top:2px solid var(--brand)}
+  body.admin .bn{color:#CFC6D6}
+  body.admin .bn.on{background:linear-gradient(135deg,#FF2E93,#D6188A);color:#fff;box-shadow:var(--glow)}
+  body.admin h1{font-size:26px}
+}
+
+/* ---- thin pink scrollbars ---- */
+body.admin *{scrollbar-width:thin;scrollbar-color:#D9CFE0 transparent}
+body.admin .side{scrollbar-color:#4B3A52 transparent}
+@media (prefers-reduced-motion:reduce){body.admin *{transition:none!important}}
