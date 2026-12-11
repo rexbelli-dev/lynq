@@ -12,7 +12,7 @@ const TPL_FOR={new:'received',paid:'paid',packed:'packed',shipped:'shipped',deli
 const ODT=d=>d?new Date(d).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}):'';
 const PHP=n=>'₱'+Number(n||0).toLocaleString('en-PH');
 const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
-const SHOPSET=[['price','Price per card (PHP)'],['custom_price','Price per card, customized (PHP)'],['ship_fee','Shipping outside Mindanao (PHP)'],['ship_half_qty','Cards for shipping discount'],['ship_half_pct','Shipping discount (%)'],['ship_free_qty','Cards for free shipping'],['custom_min','Minimum cards, customized'],['referral_off','Referral discount (PHP)'],['gcash_name','GCash account name'],['gcash_number','GCash number (optional)']];
+const SHOPSET=[['price','Basic price per card (PHP)'],['plan_business_add','Business: extra on top of Basic (PHP). 94 = ₱341'],['plan_premium_add','Premium: extra on top of Basic (PHP). 190 = ₱437'],['custom_price','Customized card, Basic price (PHP)'],['ship_fee','Shipping outside Mindanao (PHP)'],['ship_half_qty','Cards for shipping discount'],['ship_half_pct','Shipping discount (%)'],['ship_free_qty','Cards for free shipping'],['custom_min','Minimum cards, customized'],['referral_off','Referral discount (PHP)'],['gcash_name','GCash account name'],['gcash_number','GCash number (optional)']];
 
 async function refreshOrdBadge(){
   const{data}=await sb.rpc('admin_order_counts');
@@ -61,12 +61,13 @@ function ordCard(o){
   let h=`<div class="card" style="margin:0 0 10px"><div class="row sp" data-o="${o.id}" style="cursor:pointer;flex-wrap:nowrap;gap:10px"><div style="min-width:0"><b>${esc(o.order_no)}</b> <span class="chip ${SCHIP[o.status]||''}">${esc(o.status)}</span>${o.plan&&o.plan!=='student_pro'?` <span class="chip p">${o.plan==='premium'?'Premium':'Business'} plan</span>`:''}${unpaid?` <span class="chip r">Unpaid ${ago(o.created_at)}</span>`:''}${o.source&&o.source!=='shop'?` <span class="chip">${esc(srcName(o.source))}</span>`:''}${o.is_custom?' <span class="chip p">Custom</span>':''}${o.referral_code?' <span class="chip g">Referral</span>':''}${o.tracking_no?' <span class="chip p">Tracking</span>':''}
    <div class="mut sm">${esc(o.full_name||'')} · ${num(o.qty)} card${o.qty>1?'s':''}${where?' · '+esc(where):''}</div></div><div style="text-align:right;white-space:nowrap"><b>${PHP(o.total)}</b><div class="mut sm">${esc(ODT(o.created_at))}</div></div></div>`;
   if(open){
-    const items=(o.items||[]).map(i=>`${esc(i.name||i.id)} ×${num(i.qty)}`).join(', ');
+    const PN={student_pro:'Basic',business:'Business',premium:'Premium'};const items=(o.items||[]).map(i=>`${esc(i.name||i.id)}${i.plan?' ('+(PN[i.plan]||esc(i.plan))+')':''} ×${num(i.qty)}`).join(', ');
     const addr=[o.street,o.barangay,o.city,o.province,o.region,o.postal_code].filter(Boolean).join(', ');
     const tl=(o.events||[]).map(e=>({at:e.at,t:e.text,by:e.by})).concat([]).slice(0,8);
     h+=`<div style="margin-top:14px;display:grid;gap:14px">
      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-mail="${o.id}">${ic('mail')}Email customer</button><button class="btn sm" data-edit="${o.id}">${ic('edit')}Edit details</button><button class="btn sm" data-label="${o.id}">${ic('download')}Print label</button><button class="btn sm" data-rvlink="${o.id}">${ic('chat')}Review link</button></div>
-     <div><b>Items</b><div class="sm">${items}</div>${o.plan&&o.plan!=='student_pro'?`<div class="sm" style="margin-top:4px"><b>${o.plan==='premium'?'Premium':'Business'} plan</b> chosen. Before shipping, set this plan on the ${num(o.qty)} card${o.qty>1?'s':''} in Inventory so the buyer's account upgrades when they claim it.</div>`:''}</div>
+     <div><b>Items</b><div class="sm">${items}</div>${(()=>{const mx=o.plan_mix||(o.plan&&o.plan!=='student_pro'&&o.plan!=='mixed'?{[o.plan]:o.qty}:null);if(!mx||Object.keys(mx).every(k=>k==='student_pro'))return '';const nm={student_pro:'Basic',business:'Business',premium:'Premium'};
+      return `<div class="sm" style="margin-top:4px"><b>Plans:</b> ${Object.keys(mx).map(k=>mx[k]+' × '+(nm[k]||k)).join(', ')}. Before shipping, set each plan on the matching cards in Inventory so the buyers' accounts upgrade when they claim them.</div>`})()}</div>
      <div><b>Price</b><div class="sm">Cards ${PHP(o.subtotal)} (${num(o.qty)} × ${PHP(o.unit_price)}) · Shipping ${PHP(o.shipping)}${o.shipping_discount?' − '+PHP(o.shipping_discount)+' discount':''}${o.referral_discount?' · Referral − '+PHP(o.referral_discount):''}${+o.manual_discount?' · Discount − '+PHP(o.manual_discount):''} · <b>Total ${PHP(o.total)}</b>${o.ship_zone==='davao'?' · Davao City':o.ship_zone==='mind'?' · Mindanao':o.ship_zone==='far'?' · Outside Mindanao':''}</div></div>
      <div><b>Customer</b><div class="sm">${esc(o.full_name||'')}${o.phone?' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a>':''}${o.email?' · '+esc(o.email):' · <span class="mut">no email yet</span>'}</div></div>
      <div><b>Deliver to</b><div class="sm">${addr?esc(addr):'<span class="mut">No address</span>'}</div></div>
@@ -177,7 +178,7 @@ async function loadCatCfg(){
 }
 async function openNewOrder(pre){
   pre=pre||{};await loadCatCfg();
-  const price=+ORD.cfg.price||250,cprice=+ORD.cfg.custom_price||price;
+  const price=+ORD.cfg.price||247,cprice=+ORD.cfg.custom_price||price;
   const opts=ORD.cat.map(c=>`<option value="${esc(c.id)}" data-n="${esc(c.name)}" data-c="${c.is_custom?1:0}">${esc(c.name)}</option>`).join('');
   const row=()=>`<div class="row noRow" style="gap:8px;margin-bottom:8px"><select class="noD" style="flex:1" aria-label="Design">${opts}</select><input class="noQ" type="number" min="1" value="1" style="width:80px" aria-label="Quantity"><button class="btn sm" type="button" data-rmrow aria-label="Remove">${ic('trash')}</button></div>`;
   const f=(k,l,v,ph,ty)=>`<div class="fld"><label for="no_${k}">${l}</label><input id="no_${k}" ${ty?`type="${ty}" `:''}value="${esc(v||'')}" placeholder="${ph||''}"></div>`;

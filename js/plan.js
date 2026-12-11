@@ -120,9 +120,9 @@ const PLAN_NAME={student_pro:'Basic',business:'Business',premium:'Premium'};
 const PLAN_ICON={student_pro:'user',business:'store',premium:'crown'};
 /* Wording of the plan sheet. 'adds' = what that plan unlocks on top of the one before it. */
 const PLAN_INFO={
- student_pro:{price:'₱250',priceNote:'Card included',tag:'For students and young professionals'},
- business:{price:'₱350',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses'},
- premium:{price:'₱450',priceNote:'Card + Premium plan',tag:'Two profiles on one card, unlimited links, any color'}
+ student_pro:{price:'₱247',priceNote:'Card included',tag:'For students and young professionals'},
+ business:{price:'₱341',priceNote:'Card + Business plan',tag:'For shops, freelancers and small businesses'},
+ premium:{price:'₱437',priceNote:'Card + Premium plan',tag:'Two profiles on one card, unlimited links, any color'}
 };
 /* one row per feature; the three values are Basic, Business, Premium. true = included, false = not included, text = shown as is */
 const PLAN_ROWS=[
@@ -270,7 +270,7 @@ async function planLimitNudge(){
 /* ---------- upgrading from inside the app ----------
    The customer pays the price difference by GCash, uploads a screenshot and sends a request. A founder checks it in
    Admin > Plan requests, types the GCash reference number and approves. Everything is also shown under the bell icon. */
-const PLAN_PRICE={student_pro:250,business:350,premium:450};   // shown until the database answers (plan_prices)
+const PLAN_PRICE={student_pro:247,business:341,premium:437};   // shown until the database answers (plan_prices)
 const planPeso=n=>'₱'+Number(n).toLocaleString('en-PH');
 let PLAN_REQS=[],upGc=null,upBlob=null;
 const pendingPlanReq=()=>PLAN_REQS.find(r=>r.status==='pending')||null;
