@@ -7,11 +7,18 @@ async function designOpts(){if(DES)return DES;const r=await sb.rpc('admin_design
 const desName=id=>((DES||[]).find(x=>x.id===id)||{name:id}).name;
 const desSel=(cur,attrs)=>`<select ${attrs}${/style=/.test(attrs)?'':' style="width:auto;max-width:100%"'}><option value="">No design</option>${(DES||[]).map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}${x.archived?' (archived)':''}</option>`).join('')}</select>`;
 LOADERS.cards=()=>{const p=$('p-cards');if(!p.dataset.ready){p.dataset.ready=1;p.innerHTML=pageHead('Cards','Search, open, block or reset a card')+
-  `<div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search serial or owner email" aria-label="Search cards" style="flex:1;min-width:200px"><button class="btn pri" id="qGo">Search</button></div><div id="cards" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>`;
+  `<div class="seg" id="cPlan" style="margin-bottom:12px"></div><div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search serial or owner email" aria-label="Search cards" style="flex:1;min-width:200px"><button class="btn pri" id="qGo">Search</button></div><div id="cards" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>`;
+  $('cPlan').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;CPLAN=b.dataset.p;loadCards()};
   $('qGo').onclick=loadCards;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')loadCards()})}loadCards()};
+let CPLAN='';
+const CPLANS=[['','All'],['student_pro','Basic'],['business','Business'],['premium','Premium']];
 async function loadCards(){
-  const{data,error}=await sb.rpc('admin_cards',{p_search:$('q').value.trim(),p_limit:60});
+  $('cPlan').innerHTML=CPLANS.map(x=>`<button data-p="${x[0]}"${CPLAN===x[0]?' class="on"':''}>${x[1]}</button>`).join('');
+  const r0=await sb.rpc('admin_cards',{p_search:$('q').value.trim(),p_limit:CPLAN?400:60});let data=r0.data;const error=r0.error;
   if(error||!data){$('cards').innerHTML='<div class="empty">Could not load.</div>';return}
+  if(CPLAN&&data.length){const pm=(await sb.rpc('admin_card_plan_map',{p_uids:data.map(c=>c.nfc_uid)})).data;
+    if(!pm){$('cards').innerHTML='<div class="empty">Run sql/31-card-plan-filter-delete-orders.sql in the Supabase SQL Editor first.</div>';return}
+    data=data.filter(c=>(pm[c.nfc_uid]||'student_pro')===CPLAN)}
   await designOpts();
   const dm=data.length?((await sb.rpc('admin_card_designs',{p_uids:data.map(c=>c.nfc_uid)})).data||{}):{};
   $('cards').innerHTML=data.length?data.map(c=>`<div class="card" style="margin:0"><div class="row sp"><code>${esc(c.nfc_uid)}</code><span>${c.claimed?'<span class="chip g">Claimed</span>':'<span class="chip">Unclaimed</span>'} ${c.disabled?'<span class="chip r">Blocked</span>':''}</span></div>

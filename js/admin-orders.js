@@ -47,7 +47,8 @@ function drawOrd(){
   if(!$('ordSeg'))return;
   const cn=ORD.counts,all=Object.values(cn).reduce((a,b)=>a+b,0);
   $('ordSeg').innerHTML=`<button data-s=""${ORD.st===''?' class="on"':''}>All ${all}</button>`+OSTAT.map(s=>`<button data-s="${s[0]}"${ORD.st===s[0]?' class="on"':''}>${s[1]}${cn[s[0]]?' '+cn[s[0]]:''}</button>`).join('');
-  $('ordList').innerHTML=ORD.rows.length?ORD.rows.map(o=>ordCard(o)).join(''):'<div class="empty">No orders here yet. Tap “New order” to add one yourself.</div>';
+  const nc=cn.cancelled||0;
+  $('ordList').innerHTML=(ORD.st==='cancelled'&&isCEO()&&nc?`<div class="row sp" style="margin-bottom:10px"><span class="mut sm">Deleted orders cannot be brought back.</span><button class="btn sm dng" data-odelall="1">Delete all ${nc} cancelled</button></div>`:'')+(ORD.rows.length?ORD.rows.map(o=>ordCard(o)).join(''):'<div class="empty">No orders here yet. Tap “New order” to add one yourself.</div>');
   if(ORD.open)loadImgs(ORD.open);
 }
 const SCHIP={new:'y',paid:'g',packed:'p',shipped:'p',delivered:'g',cancelled:'r'};
@@ -74,7 +75,7 @@ function ordCard(o){
      ${o.is_custom?`<div><b>Custom design</b><div class="sm">${esc(o.design_notes||'')}</div><div id="img-d-${o.id}" class="mut sm">Loading design…</div></div>`:''}
      <div><b>Tracking number</b> <span class="mut sm">(optional, goes into the “shipped” email)</span><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><input id="trk-${o.id}" value="${esc(o.tracking_no||'')}" placeholder="Tracking number" style="flex:1;min-width:160px" aria-label="Tracking number"><input id="cr-${o.id}" list="courierList" value="${esc(o.courier||'')}" placeholder="Courier" style="flex:1;min-width:130px" aria-label="Courier"><button class="btn sm" data-trk="${o.id}">Save tracking</button></div></div>
      <label class="f"><span class="sm"><b>Your note</b> (only staff see this)</span><textarea id="note-${o.id}" rows="2" style="width:100%">${esc(o.admin_note||'')}</textarea></label>
-     <div class="row" style="flex-wrap:wrap;gap:8px">${OSTAT.filter(s=>s[0]!==o.status).map(s=>`<button class="btn sm${s[0]==='cancelled'?' dng':''}" data-set="${s[0]}" data-id="${o.id}">Mark ${s[1].toLowerCase()}</button>`).join('')}<button class="btn sm" data-note="${o.id}">Save note</button></div>
+     <div class="row" style="flex-wrap:wrap;gap:8px">${OSTAT.filter(s=>s[0]!==o.status).map(s=>`<button class="btn sm${s[0]==='cancelled'?' dng':''}" data-set="${s[0]}" data-id="${o.id}">Mark ${s[1].toLowerCase()}</button>`).join('')}<button class="btn sm" data-note="${o.id}">Save note</button>${o.status==='cancelled'&&isCEO()?`<button class="btn sm dng" data-odel="${o.id}">Delete order</button>`:''}</div>
      <div><b>History</b><div class="sm" style="display:grid;gap:4px;margin-top:4px">${tl.length?tl.map(e=>`<div><span class="mut">${esc(ODT(e.at))}</span> · ${esc(e.t)}${e.by?` <span class="mut">· ${esc(e.by)}</span>`:''}</div>`).join(''):'<span class="mut">No history yet.</span>'}${(o.emails||[]).map(m=>`<div><span class="mut">${esc(ODT(m.at))}</span> · Email “${esc(m.template)}” ${mailChip(m)}${m.error?` <span class="mut">${esc(m.error)}</span>`:''}</div>`).join('')}</div></div>
     </div>`;
   }
@@ -97,6 +98,9 @@ async function loadImgs(id){
 async function ordClick(e){
   const v=e.target.closest('button[data-view]');if(v){ORD.view=v.dataset.view;ORD.open=null;LOADERS.orders();return}
   const s=e.target.closest('button[data-s]');if(s){ORD.st=s.dataset.s;ORD.open=null;loadOrders();return}
+  const od=e.target.closest('button[data-odel]');
+  if(od){if(!await confirmBox('Delete this order?','It is removed for good, with its history and uploaded files. This cannot be undone.','Delete order',true))return;const r=await rpc('admin_order_delete',{p_id:od.dataset.odel},'Order deleted');if(!r.error){ORD.open=null;loadOrders()}return}
+  if(e.target.closest('button[data-odelall]')){if(!await confirmBox('Delete all cancelled orders?','Every cancelled order is removed for good, with its history and uploaded files. This cannot be undone.','Delete all',true))return;const r=await rpc('admin_orders_delete_cancelled',{},'Cancelled orders deleted');if(!r.error){ORD.open=null;loadOrders()}return}
   const st=e.target.closest('button[data-set]');
   if(st){return setStatus(st.dataset.id,st.dataset.set)}
   const n=e.target.closest('button[data-note]');
