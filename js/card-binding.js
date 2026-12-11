@@ -84,7 +84,8 @@ async function handleNfcCardBinding(){
   render();
   if(isOwner)lastPaths=pathsOf(state);
   if(offline)$('offBar').classList.remove('hidden');
-  $('menuBtn').classList.remove('hidden');scVisitor=!isOwner;setSc(!sessionStorage.getItem('sc_min'));buildMenu();
+  $('menuBtn').classList.remove('hidden');scVisitor=!isOwner;setSc(false,true);   /* starts folded: nothing covers the page until the visitor pulls it up */
+  buildMenu();
   if(justClaimed)successScreen(window._inherited);
   if(strayGuest){
     const tried=sessionStorage.getItem('pending_lynq_card')===uid;sessionStorage.removeItem('pending_lynq_card');
@@ -211,8 +212,14 @@ async function init(){
   $('saveBtn').addEventListener('click',async()=>{
     const s=$('statusEl');
     if(!isOwner){s.textContent='Only the verified owner can save changes.';return}
+    /* anything typed but not added yet (education, work, link) is added first, so nothing is lost */
+    if($('eduSchoolInput').value.trim())$('addEduBtn').click();
+    if($('workRole').value.trim())$('addWorkBtn').click();
+    {const u=$('linkUrl').value.trim();if(u&&!/^https?:\/\/wa\.me\/?$/.test(u))$('addLinkBtn').click()}
     s.textContent='Saving...';
-    try{if(!(await persist()))throw new Error('Please try again.');s.textContent='Saved successfully! Changes are now live.'}
+    try{if(!(await persist()))throw new Error('Please try again.');s.textContent='';
+      editing=false;render();window.scrollTo({top:0,behavior:'smooth'});
+      if(typeof lynqToast==='function')lynqToast('Saved. Your changes are now live.')}
     catch(err){s.textContent='Could not save: '+(err?.message||'Please try again.')}
   });
   $('editFab').addEventListener('click',()=>{editing=!editing;$('inboxPanel').classList.add('hidden');render();maybeTour()});
