@@ -12,14 +12,18 @@ function paintBadge(){
   if(bf.href)bl.href=safeUrl(bf.href);else bl.removeAttribute('href');
 }
 /* a long name shrinks until it fits on one line (never wraps onto two) */
+/* The full name (and the verified badge) must always be visible: the font shrinks until it fits, never an ellipsis.
+   It is measured again whenever the fonts finish loading, the screen changes size, or the text changes. */
 function fitName(){
   const h=$('nameEl');if(!h)return;h.style.fontSize='';
   if(!h.clientWidth)return;
   let fs=parseFloat(getComputedStyle(h).fontSize)||27;
-  while(h.scrollWidth>h.clientWidth+1&&fs>14){fs-=1;h.style.fontSize=fs+'px'}
+  while(h.scrollWidth>h.clientWidth+1&&fs>9){fs-=.5;h.style.fontSize=fs+'px'}
 }
-addEventListener('resize',fitName);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitName);
+let _fnT=0;const fitNameSoon=()=>{cancelAnimationFrame(_fnT);_fnT=requestAnimationFrame(fitName)};
+addEventListener('resize',fitNameSoon);addEventListener('load',()=>{fitName();setTimeout(fitName,600)});
+if(document.fonts){document.fonts.ready.then(fitName);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitNameSoon)}
+if('ResizeObserver' in window){const _h=document.getElementById('nameEl');if(_h&&_h.parentElement)new ResizeObserver(fitNameSoon).observe(_h.parentElement)}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='nameEl')fitName()});
 function render(){
   const t=getTheme(),R=document.documentElement.style;
