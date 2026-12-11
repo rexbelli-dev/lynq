@@ -44,15 +44,15 @@ let LANG=localStorage.getItem('lynq_lang')||(/^(fil|tl)/i.test(navigator.languag
 const LG='<a href="#" data-legal="terms">Terms</a>',LP='<a href="#" data-legal="privacy">Privacy Policy</a>';
 const I18N={
  en:{claimT:'Claim your LYNQ card',claimP:'Sign in once to activate your card.',s1t:'Sign in with Google',s1d:'Tap Continue with Google to claim ownership.',s2t:'Build your profile',s2d:'Add your photo, links and contact details.',google:'Continue with Google',
-  fine:`By signing in, you agree to our ${LG} and ${LP}. We only use your Google account to secure your card.`,
+  fine:`By tapping Continue with Google, you confirm that you have read and agree to our ${LG} and ${LP}, including the limits of liability. We only use your Google account to secure your card.`,
   ccT:'Claim this card?',ccHas:n=>`Your account already has ${n} LYNQ card${n>1?'s':''}. Are you sure you also want to claim this card?`,ccNew:'You are about to become the owner of this LYNQ card.',ccYes:'Claim this card',ccNoHas:'No, take me to my profile',ccNoNew:'Not now',
   next:'Next',back:'Back',skip:'Skip',done:'Done',step:'Step',of:'of'},
  tl:{claimT:'I-claim ang iyong LYNQ card',claimP:'Mag-sign in nang isang beses para ma-activate ang card mo.',s1t:'Mag-sign in gamit ang Google',s1d:'I-tap ang Continue with Google para maging may-ari ng card.',s2t:'Buuin ang iyong profile',s2d:'Magdagdag ng litrato, mga link, at contact details.',google:'Magpatuloy gamit ang Google',
-  fine:`Sa pag-sign in, sumasang-ayon ka sa aming ${LG} at ${LP}. Ginagamit lang namin ang Google account mo para protektahan ang card mo.`,
+  fine:`Sa pag-tap ng Continue with Google, kinukumpirma mong nabasa mo at sumasang-ayon ka sa aming ${LG} at ${LP}, kasama ang mga limitasyon ng pananagutan. Ginagamit lang namin ang Google account mo para protektahan ang card mo.`,
   ccT:'I-claim ang card na ito?',ccHas:n=>`May ${n} LYNQ card na ang account mo. Sigurado ka bang gusto mo ring i-claim ang card na ito?`,ccNew:'Ikaw ang magiging may-ari ng LYNQ card na ito.',ccYes:'I-claim ang card na ito',ccNoHas:'Hindi, dalhin ako sa profile ko',ccNoNew:'Hindi muna',
   next:'Susunod',back:'Bumalik',skip:'Laktawan',done:'Tapos na',step:'Hakbang',of:'sa'},
  ceb:{claimT:'I-claim ang imong LYNQ card',claimP:'Mag-sign in kausa aron ma-activate ang imong card.',s1t:'Mag-sign in gamit ang Google',s1d:'I-tap ang Continue with Google aron mahimong tag-iya sa card.',s2t:'Buhaton ang imong profile',s2d:'Pagdugang og litrato, links, ug contact details.',google:'Padayon gamit ang Google',
-  fine:`Sa pag-sign in, mouyon ka sa among ${LG} ug ${LP}. Gamiton ra namo ang imong Google account aron mapanalipdan ang imong card.`,
+  fine:`Sa pag-tap sa Continue with Google, gikumpirma nimo nga nabasa nimo ug mouyon ka sa among ${LG} ug ${LP}, lakip ang mga limitasyon sa responsibilidad. Gamiton ra namo ang imong Google account aron mapanalipdan ang imong card.`,
   ccT:'I-claim kini nga card?',ccHas:n=>`Naa nay ${n} ka LYNQ card ang imong account. Sigurado ka ba nga gusto nimo i-claim usab kini nga card?`,ccNew:'Ikaw na ang mahimong tag-iya niining LYNQ card.',ccYes:'I-claim kini nga card',ccNoHas:'Dili, dad-a ko sa akong profile',ccNoNew:'Dili pa',
   next:'Sunod',back:'Balik',skip:'Laktawi',done:'Human na',step:'Lakang',of:'sa'}
 };
