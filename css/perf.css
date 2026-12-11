@@ -1,0 +1,9 @@
+/* css/perf.css (loaded last): speed. Same look, much lighter on phones.
+   Why: "blur behind glass" on every card/section makes a phone redraw large areas on every scroll and tap,
+   and endless shimmer animations repaint all the time. Cards are solid colours already, so nothing visible is lost.
+   To undo everything, delete the <link> to this file in index.html. */
+.card,.sec,.panel,.modal-body,.actionbar,.gpanel,.gbtn,.sheet,.cover-tools button,.gallery-btn,.contact-btn,.tap-pill,.planpill{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* shimmer/glow animations: play a couple of times, then rest (they used to repaint forever) */
+.planpill::before,.planpill::after,.tap-pill::before,.tap-pill::after,html[data-theme="zap-it"] .avatar,html[data-theme="zap-it"] .cover::after{animation-iteration-count:2!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
