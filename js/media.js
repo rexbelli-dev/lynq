@@ -21,6 +21,7 @@ function vcAndroidIntent(){
 }
 const vcUseAndroid=()=>{const u=navigator.userAgent;return /Android/i.test(u)&&/Chrome|SamsungBrowser/i.test(u)&&!/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok/i.test(u)};
 function downloadVCard(){
+  lynqToast('Saving contact\u2026');   // answers every tap, so visitors can see the button works
   const lynqSave=saveLynqContact(false).catch(()=>'error');   // signed-in LYNQ users: also keep it in their LYNQ contacts
   lynqSave.then(r=>{
     if(r==='ok')lynqToast('Saved to your phone and your LYNQ contacts');

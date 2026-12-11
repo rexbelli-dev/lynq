@@ -74,7 +74,8 @@ function render(){
   if(state.phone)ch+=`<a class="contact-btn" data-trk="call" href="tel:${esc(state.phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Call</a>`;
   if(state.email)ch+=`<a class="contact-btn" data-trk="email" href="mailto:${esc(state.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> Email</a>`;
   if(state.qrImage)ch+=`<a class="contact-btn" id="openQrModalBtn" data-trk="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/></svg> ${esc(state.qrName||'QR')}</a>`;
-  $('contactRow').innerHTML=ch;
+  {const cr=$('contactRow');if(cr.dataset.h!==ch){cr.innerHTML=ch;cr.dataset.h=ch}   /* only rebuilt when it really changed, so a tap is never lost to a redraw */
+   cr.querySelectorAll('.contact-btn').forEach(b=>{b.onpointerdown=()=>{b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),160)}})}
   if($('saveContactBtn')){$('saveContactBtn').onclick=downloadVCard;prepVCardPhoto()}
   if($('openQrModalBtn'))$('openQrModalBtn').onclick=()=>{$('modalQrTitle').textContent=state.qrName||'Payment QR';$('modalQrImg').src=state.qrImage;$('qrModal').classList.add('open')};
 
@@ -84,15 +85,16 @@ function render(){
   $('galT').classList.toggle('hidden',!BZ().on);document.querySelector('.tiles').classList.toggle('hidden',!BZ().on);
 
   const work=state.work||[];
-  {const wb=$('workBox');wb.classList.toggle('hidden',!work.length);
-   if(work.length){const w0=work[0];$('workSummary').textContent='Work: '+w0.role+(w0.company?' \u2014 '+w0.company:'');$('workMore').textContent='+'+(work.length-1);$('workMore').classList.toggle('hidden',work.length<2)}}
-  $('workEl').innerHTML=work.map(w=>`<div class="workrow"><b>${esc(w.role)}</b>${w.company?' — '+esc(w.company):''}${w.duration?` <span class="dur">(${esc(w.duration)})</span>`:''}</div>`).join('');
+  {const wb=$('workBox'),row=w=>`<b>${esc(w.role)}</b>${w.company?' \u2014 '+esc(w.company):''}${w.duration?` <span class="dur">(${esc(w.duration)})</span>`:''}`;
+   wb.classList.toggle('hidden',!work.length);wb.classList.toggle('nodrop',work.length<2);if(work.length<2)wb.classList.remove('open');
+   if(work.length){$('workSummary').innerHTML=row(work[0]);$('workMore').classList.add('hidden')}
+   $('workEl').innerHTML=work.slice(1).map(w=>`<div class="workrow">${row(w)}</div>`).join('')}
   $('workList').innerHTML=work.map((w,i)=>`<div class="worklistitem"><span>${esc(w.role)}${w.company?' — '+esc(w.company):''}${w.duration?' ('+esc(w.duration)+')':''}</span><span class="rm" data-i="${i}">×</span></div>`).join('');
   $('workList').querySelectorAll('.rm').forEach(el=>el.onclick=()=>{state.work.splice(+el.dataset.i,1);render()});
 
-  const le=$('linksEl');le.className='links '+(state.layoutStyle==='grid'?'grid-layout':'list-layout');le.innerHTML='';
+  const le=$('linksEl');le.className='links '+(state.layoutStyle==='grid'?'grid-layout':'list-layout');const lkKey=JSON.stringify([state.links,state.layoutStyle,state.iconStyle,editing,t.accent]);const lkSame=!editing&&le.dataset.k===lkKey&&le.children.length;le.dataset.k=lkKey;if(!lkSame)le.innerHTML='';
   const is=state.iconStyle||'brand';
-  state.links.forEach((l,i)=>{
+  if(!lkSame)state.links.forEach((l,i)=>{
     const meta=ICONS[l.platform]||ICONS.website,row=document.createElement(editing?'div':'a');row.className='linkbtn';row.dataset.trk=l.platform;
     if(!editing){row.href=safeUrl(l.url);row.target='_blank';row.rel='noopener'}
     const col=is==='match'?t.accent:meta.color;

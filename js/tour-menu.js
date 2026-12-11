@@ -84,7 +84,16 @@ function buildMenu(){
   $('mAdmin').classList.toggle('hidden',!isStaff);
 }
 let scVisitor=false,scSent=false;const SC_T='Share your contact with the profile owner';
-function fitSc(){}
+/* keyboard open (in-app browsers resize the page): keep the sheet inside the visible area so nothing overlaps */
+function fitSc(){
+  const vv=window.visualViewport,h=vv?vv.height:innerHeight,pn=$('scPanel');if(!pn)return;
+  document.documentElement.style.setProperty('--vvh',h+'px');
+  fitSc.base=Math.max(fitSc.base||0,innerHeight,h);pn.classList.toggle('kb',h<fitSc.base*0.8);
+  if(pn.classList.contains('open')&&document.activeElement&&pn.contains(document.activeElement))
+    setTimeout(()=>{try{document.activeElement.scrollIntoView({block:'center',behavior:'auto'})}catch(e){}},60);
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSc)}
+addEventListener('orientationchange',()=>{fitSc.base=0;setTimeout(fitSc,300)});
 /* bottom bar for visitors: open form, folded "Share my contact" pill, or gone (after sending, until the page is refreshed) */
 function setSc(open,keep){
   if(!keep){if(open)sessionStorage.removeItem('sc_min');else sessionStorage.setItem('sc_min','1')}
@@ -92,7 +101,7 @@ function setSc(open,keep){
   const show=scVisitor&&!scSent,pn=$('scPanel');
   pn.classList.remove('hidden');                       /* always in the page so it can slide */
   pn.classList.toggle('open',show&&open);pn.setAttribute('aria-hidden',show&&open?'false':'true');
-  $('scBd').classList.toggle('on',show&&open);
+  $('scBd').classList.toggle('on',show&&open);if(open){fitSc();const tt=document.getElementById('lqToast');if(tt)tt.classList.remove('on')}
   $('scBtn').classList.toggle('hidden',!show||open);
   document.body.classList.toggle('sc-open',show&&open);document.body.classList.toggle('sc-pill',show&&!open);
   document.body.classList.toggle('is-visitor',scVisitor);
