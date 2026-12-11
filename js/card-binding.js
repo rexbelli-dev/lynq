@@ -2,6 +2,8 @@
    What happens when a card is tapped (the brain of the page).
    (Part of LYNQ 2027. See README.md, 'Where to change what'.) */
 /* ---------- card binding ---------- */
+/* at most one re-draw per screen frame while a slider or text box is being used */
+let _rr=0;const rr=()=>{if(_rr)return;_rr=requestAnimationFrame(()=>{_rr=0;render()})};
 function setOwnerUI(){
   document.body.classList.add('is-owner');isOwner=true;$('editFab').classList.remove('hidden');$('inboxFab').classList.remove('hidden');$('ownDock').classList.remove('hidden');
   $('visitorNoteSection').classList.add('hidden');$('authPromptBtn').classList.add('hidden');
@@ -10,10 +12,14 @@ function setOwnerUI(){
 async function handleNfcCardBinding(){
   let uid=new URLSearchParams(location.search).get('card');
   let{data:{session}}=await supabaseClient.auth.getSession();
-  if(session){try{const{error:ue2}=await supabaseClient.auth.getUser();
-    if(ue2&&(ue2.status===401||ue2.status===403||ue2.status===404||/not exist|sub claim|invalid jwt/i.test(ue2.message||''))){await supabaseClient.auth.signOut({scope:'local'});session=null}}catch(_e){}}
+  /* start the slow calls together instead of one after another (this is the biggest start-up saving) */
+  const earlyUid=uid,cardP=earlyUid?supabaseClient.rpc('get_card',{p_uid:earlyUid}).then(r=>r,e=>({data:null,error:e})):null;
+  const userP=session?supabaseClient.auth.getUser().then(r=>r.error||null,()=>null):Promise.resolve(null);
+  const staffP=session?supabaseClient.rpc('is_staff').then(r=>r.data===true,()=>false):Promise.resolve(false);
+  if(session){const ue2=await userP;
+    if(ue2&&(ue2.status===401||ue2.status===403||ue2.status===404||/not exist|sub claim|invalid jwt/i.test(ue2.message||''))){try{await supabaseClient.auth.signOut({scope:'local'})}catch(_e){}session=null}}
   setLoginFlag(!!session);
-  if(session){try{isStaff=(await supabaseClient.rpc('is_staff')).data===true}catch(_e){}}
+  if(session)isStaff=await staffP;
   if(!uid){const h=new URLSearchParams(location.search).get('u');
     if(h){const r=await supabaseClient.rpc('card_for_handle',{p_handle:h});
       if(r.data)try{localStorage.setItem('lynq_h_'+h.toLowerCase(),r.data)}catch(_e){}
@@ -23,7 +29,7 @@ async function handleNfcCardBinding(){
   if(!uid){if(!navigator.onLine){homeOffline();return}if(session)homePicker(session);else homeSignIn();return}
   currentCardUid=uid;curSession=session;
   if(isStaff)$('swTeam').classList.remove('hidden');
-  let{data:rec,error}=await supabaseClient.rpc('get_card',{p_uid:uid});
+  let{data:rec,error}=(cardP&&uid===earlyUid)?await cardP:await supabaseClient.rpc('get_card',{p_uid:uid});
   if(rec&&!error){try{localStorage.setItem('lynq_card_'+uid,JSON.stringify(rec))}catch(_e){}}
   else{const c=localStorage.getItem('lynq_card_'+uid);if(c&&(error||!navigator.onLine)){try{rec=JSON.parse(c);error=null;offline=true}catch(_e){}}}
   if(error||!rec){infoScreen('Card not found','Please check your LYNQ card link and try again.');return}
@@ -75,14 +81,19 @@ async function handleNfcCardBinding(){
     if(known&&!hasAccount&&!isOwner&&rec.user_id)strayGuest=true;
   }
 
-  /* tap counter: counts visitors only, once per browser session */
+  /* tap counter: counts visitors only, once per browser session. It runs AFTER the page is shown, so the visitor never waits for it. */
   tapCount=+rec.tap_count||0;
+  let countTap=false;
   if(!isOwner&&!isStaff&&!offline&&!new URLSearchParams(location.search).get('nt')&&!sessionStorage.getItem('tap_'+uid)){
-    sessionStorage.setItem('tap_'+uid,'1');
-    try{const{data,error:te}=await supabaseClient.rpc('increment_tap',{p_uid:uid});if(te)console.warn('LYNQ tap counter:',te.message);else if(typeof data==='number')tapCount=data;else tapCount+=1}catch(e){console.warn('LYNQ tap counter:',e)}
+    sessionStorage.setItem('tap_'+uid,'1');countTap=true;tapCount+=1;
   }
+  if(isOwner)restoreDraft();
   render();
   if(isOwner)lastPaths=pathsOf(state);
+  if(countTap)supabaseClient.rpc('increment_tap',{p_uid:uid}).then(({data,error:te})=>{
+    if(te){console.warn('LYNQ tap counter:',te.message);return}
+    if(typeof data==='number'&&data!==tapCount){tapCount=data;const t=$('tapText');if(t)t.innerHTML=`${tapCount}<span class="tl"> tap${tapCount===1?'':'s'}</span>`}
+  },e=>console.warn('LYNQ tap counter:',e));
   if(offline)$('offBar').classList.remove('hidden');
   $('menuBtn').classList.remove('hidden');scVisitor=!isOwner;setSc(false,true);   /* starts folded: nothing covers the page until the visitor pulls it up */
   buildMenu();
@@ -140,8 +151,8 @@ async function init(){
   $('bizOpen').addEventListener('change',e=>{BZ().open=e.target.checked;render()});
   $('bizOpenLabel').addEventListener('change',e=>{BZ().label=e.target.value;render()});
   $('bizBtn').addEventListener('change',e=>{BZ().btn=e.target.value;render()});
-  $('bizBook').addEventListener('input',e=>{BZ().book=e.target.value;render()});
-  $('bizMsg').addEventListener('input',e=>{BZ().msg=e.target.value;render()});
+  $('bizBook').addEventListener('input',e=>{BZ().book=e.target.value;rr()});
+  $('bizMsg').addEventListener('input',e=>{BZ().msg=e.target.value;rr()});
   $('bizPhotoFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)compressImage(f,360,.6,u=>{bizPhoto=u;$('bizPhotoTxt').textContent='Photo added'})});
   $('addBizBtn').addEventListener('click',()=>{
     const n=$('bizName').value.trim();if(!n)return;const b=BZ();
@@ -173,7 +184,7 @@ async function init(){
   $('switchAccountBtn').addEventListener('click',async e=>{e.preventDefault();await supabaseClient.auth.signOut();await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href,queryParams:{prompt:'select_account'}}})});
   $('nameEl').addEventListener('input',e=>state.name=e.target.textContent);
   $('bioEl').addEventListener('input',e=>state.bio=e.target.textContent);
-  $('opRange').addEventListener('input',e=>{state.coverOpacity=e.target.value/100;render()});
+  $('opRange').addEventListener('input',e=>{state.coverOpacity=e.target.value/100;rr()});
   document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{const sel=$(b.parentElement.dataset.for);sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'))}));
   $('showTapsSw').addEventListener('change',e=>{state.showTaps=e.target.checked;render()});
   $('showPlanSw').addEventListener('change',e=>{state.showPlan=e.target.checked;render()});
@@ -217,10 +228,10 @@ async function init(){
     if($('workRole').value.trim())$('addWorkBtn').click();
     {const u=$('linkUrl').value.trim();if(u&&!/^https?:\/\/wa\.me\/?$/.test(u))$('addLinkBtn').click()}
     s.textContent='Saving...';
-    try{if(!(await persist()))throw new Error('Please try again.');s.textContent='';
+    try{if(!(await persist()))throw new Error(persist.err||'Please tap Save & publish again.');s.textContent='';
       editing=false;render();window.scrollTo({top:0,behavior:'smooth'});
       if(typeof lynqToast==='function')lynqToast('Saved. Your changes are now live.')}
-    catch(err){s.textContent='Could not save: '+(err?.message||'Please try again.')}
+    catch(err){s.textContent=err?.message||'Please tap Save & publish again.'}
   });
   $('editFab').addEventListener('click',()=>{editing=!editing;$('inboxPanel').classList.add('hidden');render();maybeTour()});
   $('tcNext').onclick=()=>{if(tourI>=TOUR.length-1)endTour();else showTour(tourI+1,1)};

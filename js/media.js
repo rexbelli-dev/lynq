@@ -60,7 +60,7 @@ function brandFor(key,t){
   return null;   // regular themes: no floating logo
 }
 function applyThemePreset(key){state.themeKey=key;localStorage.setItem('lynq_theme_key',key);render()}
-function setCustom(p){state.custom={accent:'#D6248F',mode:'light',...(state.custom||{}),...p};state.themeKey='custom';localStorage.setItem('lynq_theme_key','custom');render()}
+function setCustom(p){state.custom={accent:'#D6248F',mode:'light',...(state.custom||{}),...p};state.themeKey='custom';localStorage.setItem('lynq_theme_key','custom');(typeof rr==='function'?rr:render)()}
 function toggleCustomLabel(){
   const sel=$('platformSel').value,ci=$('customNameInput'),lu=$('linkUrl');
   ci.parentElement.classList.toggle('hidden',sel!=='website');if(sel!=='website')ci.value='';$('logoRow').classList.toggle('hidden',sel!=='website');if(sel!=='website'&&pendingLogo){pendingLogo='';syncLogoUI()}

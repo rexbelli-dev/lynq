@@ -33,7 +33,7 @@ async function syncContactsOffline(){
   const uid=curSession.user.id;if(Date.now()-(+localStorage.getItem('lynq_sync_'+uid)||0)<6*3600e3)return;
   const{data,error}=await supabaseClient.from('saved_contacts').select('card_uid,name,created_at').eq('user_id',uid).order('created_at',{ascending:false});
   if(error||!data)return;lsSet('lynq_contacts_'+uid,data);
-  for(const c of data.slice(0,40)){
+  for(const c of data.slice(0,20)){
     try{const r=await supabaseClient.rpc('get_card',{p_uid:c.card_uid});if(r.data&&!r.error){lsSet('lynq_card_'+c.card_uid,r.data);
       try{const st=JSON.parse(r.data.bio||'{}');[st.avatar,st.cover].forEach(u=>{if(u&&/^https?:/.test(u))fetch(u,{mode:'no-cors'}).catch(()=>{})})}catch(_e){}}}catch(_e){}
   }
@@ -44,7 +44,7 @@ function lynqAfterAccount(cards){
   try{localStorage.setItem('lynq_last_user',uid)}catch(_e){}
   lsSet('lynq_mycards_'+uid,cards.map(x=>x.nfc_uid));
   if(typeof lynqManifest==='function')lynqManifest('home');   // installing from now on opens your own home, not one profile
-  syncContactsOffline();
+  setTimeout(syncContactsOffline,12000);   // background job: never compete with the page that is opening
 }
 function contactRows(list){
   return list.map(c=>`<div class="note-item"><a href="${location.pathname}?card=${encodeURIComponent(c.card_uid)}" style="color:var(--text);font-weight:700;text-decoration:none">${esc(c.name||'LYNQ profile')}</a>${navigator.onLine?`<span class="del-note" onclick="removeSaved('${esc(c.card_uid)}')">Remove</span>`:''}</div>`).join('');
