@@ -1,15 +1,15 @@
 # LYNQ security headers (Cloudflare reads this file as-is; keep it at the top level of the site folder)
 /*
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
+  # (X-Frame-Options removed on purpose: it cannot allow lynq.ph, and it blocked the sample profile on the landing page. frame-ancestors below does the same job and lets only LYNQ's own sites embed it.)
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
   # ON NOW: safe rules that cannot break the site (no plugins, no base-tag tricks, nobody can frame us).
-  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://lynq.ph https://www.lynq.ph; form-action 'self'
   # TEST MODE: the strict rules. Nothing is blocked; the browser only logs what it WOULD block (open DevTools > Console).
   # When the console stays quiet on every page, rename this line to Content-Security-Policy and merge it with the one above.
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://lynq.ph https://www.lynq.ph; form-action 'self'
 
 # Files that never change quickly should not be cached forever, but the offline helper must always be fresh.
 /sw.js

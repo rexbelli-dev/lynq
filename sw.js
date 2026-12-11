@@ -2,7 +2,7 @@
    How it works: the files of one release are saved together (version V). The page opens from that saved copy at once,
    and a fresh copy is fetched quietly in the background for next time. Public photos, fonts and libraries: saved copy first.
    Raise V on every release: that is what makes everyone switch to the new files together. */
-const V='lynq-v55';
+const V='lynq-v56';
 const SHELL=['./','vendor/supabase.js','vendor/qrcode.js','js/vendor-fallback.js','css/tokens.css','css/base.css','css/profile.css','css/components.css','css/flow.css','css/editor.css','css/overlays.css','css/features.css','css/themes.css','css/perf.css','js/theme-core.js','js/icons.js','js/config.js','js/storage.js','js/media.js','js/render.js','js/legal-i18n.js','js/dialogs-account.js','js/features.js','js/tour-menu.js','js/flow.js','js/plan.js','js/modes.js','js/card-binding.js','js/boot.js','admin.html','admin.webmanifest','css/admin.css','css/admin-theme.css','js/admin-core.js','js/admin-dash.js','js/admin-cards.js','js/admin-reports.js','js/admin-money.js','js/admin-team.js','js/admin-boot.js','assets/admin-icon-192.png','assets/lynq-wordmark.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):null).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
