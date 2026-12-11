@@ -17,4 +17,8 @@ try{
 }catch(_e){}
 init();
 loadThemeBadges();
-
+/* when this page is shown inside the lynq.ph preview frame, tell it that the profile is ready (it fades the live profile in) */
+try{if(window.parent&&window.parent!==window){
+  const tell=()=>['https://lynq.ph','https://www.lynq.ph'].forEach(o=>{try{window.parent.postMessage({lynqPreview:'ready'},o)}catch(_e){}});
+  addEventListener('load',()=>setTimeout(tell,1800));
+}}catch(_e){}
