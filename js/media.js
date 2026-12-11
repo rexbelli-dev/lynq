@@ -9,37 +9,53 @@ async function prepVCardPhoto(){
   VC_PHOTO.src=u;VC_PHOTO.b64='';
   try{const bl=await (await fetch(u)).blob();VC_PHOTO.b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(bl)})}catch(_e){}
 }
-/* Android (Chrome / Samsung Internet): open the phone's own "Add contact" screen with the details already filled in.
-   A downloaded .vcf file would make people find it in their downloads first. The photo cannot be passed this way. */
-function vcAndroidIntent(){
-  const w=(state.work||[])[0],e=encodeURIComponent,x=[];
-  const add=(k,v)=>{if(v)x.push('S.'+k+'='+e(String(v).slice(0,400)))};
-  add('name',state.name||'Contact');add('phone',state.phone);add('email',state.email);
-  add('company',w&&w.company);add('job_title',w&&w.role);
-  add('notes',[state.bio&&state.bio!==DEFAULT_STATE.bio?state.bio:'',shareUrl()].filter(Boolean).join('\n'));
-  return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'+x.join(';')+';end';
-}
-const vcUseAndroid=()=>{const u=navigator.userAgent;return /Android/i.test(u)&&/Chrome|SamsungBrowser/i.test(u)&&!/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok/i.test(u)};
-function downloadVCard(){
-  lynqToast('Saving contact\u2026');   // answers every tap, so visitors can see the button works
-  const lynqSave=saveLynqContact(false).catch(()=>'error');   // signed-in LYNQ users: also keep it in their LYNQ contacts
-  lynqSave.then(r=>{
-    if(r==='ok')lynqToast('Saved to your phone and your LYNQ contacts');
-    else if(r==='error')lynqToast('Saved to your phone, but not to your LYNQ contacts. Please try again.',true)});
-  if(vcUseAndroid()){location.href=vcAndroidIntent();return}
+/* How the contact reaches the phone (a web page can never write to the phone's contacts silently, so we use the closest thing each phone allows):
+   - iPhone / iPad: the contact file is opened in the same tab, and Safari shows its own "Add contact" screen.
+   - Android: the phone's share sheet opens with the contact file, and the person picks Contacts. If sharing is not available, the file downloads.
+   - Computers: the file downloads. */
+const vcIsIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function vcBuild(){
   const name=state.name||'Contact',parts=name.trim().split(' '),last=parts.length>1?parts.pop():'',first=parts.join(' ');
   const w=(state.work||[])[0],fold=l=>l.replace(/(.{74})(?=.)/g,'$1\r\n ');
-  const photo=(VC_PHOTO.src===state.avatar)?VC_PHOTO.b64:'';   // pre-loaded, so nothing is awaited before the download (iOS asks "allow download?" if it is)
-  const L=['BEGIN:VCARD','VERSION:3.0',`N:${last};${first};;;`,`FN:${name}`,
+  const photo=(VC_PHOTO.src===state.avatar)?VC_PHOTO.b64:'';   // pre-loaded, so nothing is awaited before the share / download
+  const text=['BEGIN:VCARD','VERSION:3.0',`N:${last};${first};;;`,`FN:${name}`,
     w&&w.company?`ORG:${w.company}`:'',w&&w.role?`TITLE:${w.role}`:'',
     state.workCityCountry?`ADR;TYPE=WORK:;;;${state.workCityCountry};;;`:'',
     state.phone?`TEL;TYPE=CELL:${state.phone}`:'',state.email?`EMAIL;TYPE=INTERNET:${state.email}`:'',
     photo?`PHOTO;ENCODING=b;TYPE=JPEG:${photo}`:'',
     ...(state.links||[]).map(l=>`URL;TYPE=${((ICONS[l.platform]||ICONS.website).label).replace(/[^A-Za-z]/g,'')}:${safeUrl(l.url)}`),
     state.bio?`NOTE:${state.bio.replace(/\n/g,'\\n')}`:'',`URL;TYPE=LYNQ:${shareUrl()}`,'END:VCARD'].filter(Boolean).map(fold).join('\r\n');
-  const url=URL.createObjectURL(new Blob([L],{type:'text/vcard;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=`${name.replace(/\s+/g,'_')}_contact.vcf`;
+  return{text,file:`${name.replace(/\s+/g,'_')}_contact.vcf`};
+}
+function vcDownload(text,file){
+  const url=URL.createObjectURL(new Blob([text],{type:'text/vcard;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=file;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);
+}
+function downloadVCard(){
+  const{text,file}=vcBuild();
+  const lynqSave=saveLynqContact(false).catch(()=>'error');   // signed-in LYNQ users: also keep it in their LYNQ contacts
+  lynqSave.then(r=>{
+    if(r==='ok')lynqToast('Also saved to your LYNQ contacts');
+    else if(r==='error')lynqToast('Could not save to your LYNQ contacts. Please try again.',true)});
+  // iPhone / iPad: Safari opens its own "Add contact" screen for a contact file
+  if(vcIsIOS()){
+    lynqToast('Opening contact\u2026');
+    const url=URL.createObjectURL(new Blob([text],{type:'text/x-vcard;charset=utf-8'}));
+    location.href=url;setTimeout(()=>URL.revokeObjectURL(url),60000);return;
+  }
+  // Android: share sheet, choose Contacts
+  try{
+    const f=new File([text],file,{type:'text/vcard'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android/i.test(navigator.userAgent)){
+      navigator.share({files:[f],title:state.name||'Contact'}).then(
+        ()=>lynqToast('Choose Contacts to finish saving'),
+        e=>{if(!e||e.name!=='AbortError'){vcDownload(text,file);lynqToast('Contact file downloaded. Open it to add the contact.')}});
+      return;
+    }
+  }catch(_e){}
+  vcDownload(text,file);
+  lynqToast('Contact file downloaded. Open it to add the contact.');
 }
 
 /* Floating logo (bottom right of every profile).
