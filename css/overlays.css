@@ -85,10 +85,10 @@ h1[data-v=staff]::after{background:var(--brand)}h1[data-v=student]::after{backgr
 #bstack .hidden{display:none!important}
 #brandLink{align-self:flex-end;display:block;line-height:0;-webkit-tap-highlight-color:transparent}
 #brandLink:not([href]){pointer-events:none}
-#brandBadge{display:block;height:16px;width:auto;max-width:84px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
-#brandLink.pic #brandBadge{height:26px;max-width:112px;border-radius:8px;background:#fff;padding:4px 7px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
+#brandBadge{display:block;height:14px;width:auto;max-width:72px;object-fit:contain;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));opacity:.92}
+#brandLink.pic #brandBadge{height:20px;max-width:90px;border-radius:8px;background:#fff;padding:4px 7px;box-shadow:0 6px 18px rgba(0,0,0,.2);filter:none;opacity:1}
 /* transparent logo (no plate): a thin white halo keeps it readable on any background */
-#brandLink.glow #brandBadge{height:22px;max-width:92px;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 2px 6px rgba(0,0,0,.22))}
+#brandLink.glow #brandBadge{height:18px;max-width:76px;opacity:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 2px 6px rgba(0,0,0,.22))}
 body.editing #bstack{display:none}
 body.is-owner .wrap{padding-bottom:150px}
 body.sc-open .wrap{padding-bottom:290px}
@@ -123,12 +123,14 @@ body.is-visitor #bstack{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px
 
 /* ---- share-my-contact: a sheet that slides up from the bottom, stopping just under the middle of the screen ---- */
 #scPanel{position:fixed;left:50%;bottom:0;width:100%;max-width:488px;margin:0;box-sizing:border-box;z-index:41;
-  min-height:min(46vh,400px);max-height:56vh;overflow:auto;border-radius:28px 28px 0 0;border-bottom:0;
-  padding:16px 18px calc(22px + env(safe-area-inset-bottom,0px));background:var(--card-bg);
-  transform:translate(-50%,105%);opacity:0;visibility:hidden;pointer-events:none;
-  transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .28s ease,visibility 0s linear .42s;
+  min-height:min(46vh,400px);max-height:min(60vh,calc(var(--vvh,100vh) - 12px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:28px 28px 0 0;border-bottom:0;
+  padding:16px 18px calc(22px + env(safe-area-inset-bottom,0px));
+  background-color:var(--bg);background-image:linear-gradient(var(--card-bg),var(--card-bg));   /* always solid: the profile never shows through */
+  transform:translate3d(-50%,105%,0);visibility:hidden;pointer-events:none;will-change:transform;backface-visibility:hidden;
+  transition:transform .36s cubic-bezier(.2,.85,.25,1),visibility 0s linear .36s;
   box-shadow:0 -18px 50px -12px rgba(0,0,0,.5)}
-#scPanel.open{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+#scPanel.kb{min-height:0}   /* keyboard is up: let the sheet shrink to the space left above it */
+#scPanel.open{transform:translate3d(-50%,0,0);visibility:visible;pointer-events:auto;transition-delay:0s}
 #scPanel::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(127,127,127,.4);margin:0 auto 12px}
 #scPanel .sch h4,#scStatus{font-size:16px}
 #scPanel .scs{margin:0 2px 14px;font-size:13px;line-height:1.4;color:var(--muted,rgba(127,127,127,.95))}
@@ -140,7 +142,6 @@ body.is-visitor #bstack{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px
 #scPanel #scSend{height:50px;border-radius:15px;font-size:16px;margin-top:4px}
 #scBd{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s}
 #scBd.on{opacity:1;pointer-events:auto}
-body.sc-open .wrap{padding-bottom:120px}
 @media (prefers-reduced-motion:reduce){#scPanel{transition:none}}
 
 /* menu: eases in from the menu button, and out again */
@@ -156,3 +157,11 @@ body.sc-open .wrap{padding-bottom:120px}
 #menuBtn svg{transition:transform .25s cubic-bezier(.2,.9,.3,1)}
 #menuBtn.open svg{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){#menuPanel,#menuPanel .mi{animation:none!important}#menuBtn svg{transition:none}}
+
+/* floating logo: small, tucked in the bottom-right corner beside the pull-up handle, so it never covers page content */
+body.is-visitor #brandLink{position:fixed;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));align-self:auto}
+#shareBtn{z-index:5;touch-action:manipulation}
+
+/* ---- taps: every button answers every tap, no double-tap delay, no text selection ---- */
+button,a,.contact-btn,.linkbtn,.mi,.dk,.eduroadmap-header,.tap-pill,.gallery-btn,.chip-bubble,.cover-tools button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,.contact-btn,.linkbtn,.mi,.dk,.eduroadmap-header{-webkit-user-select:none;user-select:none}
