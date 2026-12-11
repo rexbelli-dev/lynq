@@ -11,10 +11,10 @@ THE RULES (built into the database, nobody can bypass them)
  5. Extra cards for the same person cost the Basic price. Their account is already upgraded.
 
 PRICES
- Basic 250 (card included)   Business 350   Premium 450
- Upgrading later = the difference only (Basic to Business 100, Basic to Premium 200, Business to Premium 100).
+ Basic 247 (card included)   Business 341   Premium 437
+ Upgrading later = the difference only (Basic to Business 94, Basic to Premium 190, Business to Premium 96).
  Edit prices: plan_limits.price in Supabase, and the add-on numbers in the shop settings
- (plan_business_add = 100, plan_premium_add = 200).
+ (plan_business_add = 94, plan_premium_add = 190). Run sql/32-new-prices-plan-mix.sql once to apply all of this..
 
 WHEN SOMEONE BUYS A CARD WITH A PLAN (shop checkout)
  1. They pick Basic, Business or Premium at checkout. The price is calculated by the database.
